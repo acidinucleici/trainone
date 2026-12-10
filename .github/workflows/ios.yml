@@ -1,0 +1,96 @@
+name: Build iOS (IPA per AltStore)
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+
+      - name: Genera progetto Xcode
+        working-directory: ios
+        run: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
+          xcodegen generate
+
+      - name: Compila (senza firma)
+        working-directory: ios
+        run: |
+          xcodebuild -project TrainOne.xcodeproj -target TrainOne -configuration Release \
+            -sdk iphoneos ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: .*TrainOne|BUILD" || true
+          test -d build/Release-iphoneos/TrainOne.app || { grep -B2 -A5 "error:" build.log | head -100; exit 1; }
+
+      - name: Crea IPA
+        working-directory: ios
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/TrainOne.app Payload/
+          zip -qry ../TrainOne.ipa Payload
+          ls -la ../TrainOne.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrainOne-ipa
+          path: TrainOne.ipa
+
+      - name: Crea sorgente AltStore
+        run: |
+          VERSION=$(grep MARKETING_VERSION ios/project.yml | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          SIZE=$(stat -f%z TrainOne.ipa)
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/ios-latest"
+          RAW="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}"
+          cat > altstore-source.json <<JSON
+          {
+            "name": "TrainOne",
+            "identifier": "com.trainone.source",
+            "apps": [
+              {
+                "name": "TrainOne",
+                "bundleIdentifier": "com.trainone.app",
+                "developerName": "TrainOne",
+                "localizedDescription": "Sessioni di allenamento configurabili via JSON, con timer per i recuperi.",
+                "iconURL": "${RAW}/ios/TrainOne/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+                "tintColor": "34d399",
+                "versions": [
+                  {
+                    "version": "${VERSION}",
+                    "buildVersion": "${GITHUB_RUN_NUMBER}",
+                    "date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+                    "downloadURL": "${BASE}/TrainOne.ipa",
+                    "size": ${SIZE},
+                    "minOSVersion": "16.0"
+                  }
+                ]
+              }
+            ],
+            "news": []
+          }
+          JSON
+          cat altstore-source.json
+
+      - name: Pubblica release "ios-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create ios-latest TrainOne.ipa altstore-source.json \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "TrainOne iOS (build ${GITHUB_RUN_NUMBER})" \
+            --notes "IPA non firmato da installare con AltStore o Sideloadly. Commit ${GITHUB_SHA}."

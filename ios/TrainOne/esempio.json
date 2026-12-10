@@ -1,0 +1,97 @@
+{
+  "settings": {
+    "autoAdvance": true,
+    "beeps": true,
+    "defaultRest": 60
+  },
+  "sessions": [
+    {
+      "id": "full-body-a",
+      "name": "Full Body A",
+      "description": "Allenamento a corpo libero per tutto il corpo, circa 30 minuti.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Jumping jack",
+          "description": "Riscaldamento: salta aprendo gambe e braccia, poi torna in posizione iniziale. Ritmo costante.",
+          "sets": 1,
+          "duration": 60,
+          "restAfter": 30
+        },
+        {
+          "name": "Push-up",
+          "description": "Mani poco più larghe delle spalle, corpo in linea. Scendi fino a sfiorare il pavimento col petto e spingi.",
+          "sets": 3,
+          "reps": 12,
+          "rest": 60,
+          "restAfter": 90
+        },
+        {
+          "name": "Squat",
+          "description": "Piedi alla larghezza delle spalle, schiena dritta. Scendi finché le cosce sono parallele al pavimento.",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "type": "rest",
+          "name": "Pausa idratazione",
+          "description": "Bevi un po' d'acqua e respira.",
+          "duration": 120
+        },
+        {
+          "name": "Affondi alternati",
+          "description": "Un passo avanti, ginocchio posteriore verso terra. Alterna le gambe.",
+          "sets": 3,
+          "reps": "10 per gamba",
+          "rest": 45
+        },
+        {
+          "name": "Plank",
+          "description": "Avambracci a terra, corpo dritto dalla testa ai talloni. Addominali e glutei contratti.",
+          "sets": 3,
+          "duration": 45,
+          "rest": 30
+        }
+      ]
+    },
+    {
+      "id": "upper-pesi",
+      "name": "Upper con manubri",
+      "description": "Parte superiore con manubri.",
+      "defaultRest": 90,
+      "exercises": [
+        {
+          "name": "Distensioni su panca",
+          "description": "Spingi i manubri verso l'alto senza bloccare i gomiti, scendi controllando.",
+          "sets": 4,
+          "reps": "8-10",
+          "weight": "2 x 16 kg"
+        },
+        {
+          "name": "Rematore con manubrio",
+          "description": "Busto inclinato, tira il manubrio verso il fianco tenendo il gomito vicino al corpo.",
+          "sets": 4,
+          "reps": "10 per lato",
+          "weight": "18 kg"
+        },
+        {
+          "name": "Alzate laterali",
+          "description": "Braccia leggermente piegate, solleva fino all'altezza delle spalle.",
+          "sets": 3,
+          "reps": 12,
+          "weight": "2 x 6 kg",
+          "rest": 60
+        },
+        {
+          "name": "Curl bicipiti",
+          "sets": 3,
+          "reps": 12,
+          "weight": "2 x 10 kg",
+          "rest": 60,
+          "notes": "Ultima serie a cedimento"
+        }
+      ]
+    }
+  ]
+}
