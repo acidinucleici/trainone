@@ -69,6 +69,7 @@ textarea, pre, code { -webkit-user-select: text; user-select: text; }
 .card.resume { border: 1px solid var(--accent-dark); margin: 0 16px 12px; width: auto; }
 
 .hint { color: var(--muted); font-size: 13px; padding: 20px 16px; text-align: center; }
+.hint.ok { color: var(--accent); padding-bottom: 0; }
 
 .stats { display: flex; gap: 8px; margin: 12px 0; }
 .stat { flex: 1; background: var(--card); border-radius: 12px; padding: 10px; text-align: center; }

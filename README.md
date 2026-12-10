@@ -41,7 +41,8 @@ bip anche con l'interruttore silenzioso, vibrazione, apertura diretta di file `.
   (pausa, ±15 s, salta; bip negli ultimi 3 secondi e passaggio automatico all'esercizio successivo)
 - Esercizi **a tempo** (`duration`) con timer da avviare
 - Schermo sempre acceso durante l'allenamento, ripresa della sessione se chiudi l'app
-- Funziona offline dopo la prima apertura
+- Funziona **completamente offline** dopo la prima apertura: si apre subito dalla memoria del telefono
+  (anche con segnale scarso) e si aggiorna da sola in background quando c'è rete
 
 ## Web app: installazione da Safari
 

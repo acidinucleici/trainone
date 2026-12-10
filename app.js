@@ -669,6 +669,7 @@ async function boot() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.ready.then(() => $('#offline-status').classList.remove('hidden'));
   }
 }
 
