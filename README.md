@@ -1,7 +1,40 @@
 # TrainOne
 
-App per iPhone (PWA) per gestire sessioni di allenamento configurate tramite JSON.
+App per iPhone per gestire sessioni di allenamento configurate tramite JSON.
+Nel repository ci sono due versioni con le stesse funzioni e lo stesso formato JSON:
 
+- **App nativa iOS** (SwiftUI) in [`ios/`](ios/) – da installare con AltStore (gratis)
+- **Web app (PWA)** nella radice – alternativa che si installa da Safari
+
+## App nativa: installazione con AltStore (gratis)
+
+Link diretto all'ultima build (file `.ipa` non firmato, generato da GitHub Actions a ogni modifica):
+
+**https://github.com/acidinucleici/trainone/releases/download/ios-latest/TrainOne.ipa**
+
+Una tantum:
+1. Sul computer (Windows o Mac) installa **AltServer** da https://altstore.io e, con l'iPhone collegato via cavo,
+   installa **AltStore** sull'iPhone accedendo con il tuo Apple ID (gratuito).
+2. Sull'iPhone: *Impostazioni → Generali → VPN e gestione dispositivi* → autorizza il tuo Apple ID.
+3. Sull'iPhone: *Impostazioni → Privacy e sicurezza → Modalità sviluppatore* → attiva (richiede riavvio).
+
+Installare TrainOne:
+1. Apri il link qui sopra in Safari sull'iPhone e scarica `TrainOne.ipa` (finisce in *File → Download*).
+2. Apri AltStore → *My Apps* → **+** → scegli `TrainOne.ipa`.
+
+Aggiornamenti automatici (facoltativo): in AltStore → *Sources* → **+** aggiungi
+`https://github.com/acidinucleici/trainone/releases/download/ios-latest/altstore-source.json`.
+
+> Con un Apple ID gratuito la firma dura **7 giorni**: AltStore la rinnova da solo quando
+> l'iPhone è sulla stessa rete Wi-Fi del computer con AltServer acceso
+> (o apri AltStore → *My Apps* → *Refresh All*). Limite Apple: massimo 3 app sideloaded.
+> In alternativa ad AltStore puoi usare **Sideloadly** dal computer, con lo stesso `.ipa`.
+
+Funzioni in più rispetto alla web app: notifica a fine recupero anche con schermo bloccato,
+bip anche con l'interruttore silenzioso, vibrazione, apertura diretta di file `.json`
+("Apri in TrainOne" da File/Mail/WhatsApp) e link `trainone://load?url=https://…/programma.json`.
+
+## Funzioni
 - Elenco sessioni → dettaglio → player esercizio per esercizio
 - Pulsanti **Indietro / Avanti** (o swipe) per muoversi tra esercizi e serie
 - Arrivati a un **recupero** parte in automatico un timer con il tempo configurato
@@ -10,7 +43,7 @@ App per iPhone (PWA) per gestire sessioni di allenamento configurate tramite JSO
 - Schermo sempre acceso durante l'allenamento, ripresa della sessione se chiudi l'app
 - Funziona offline dopo la prima apertura
 
-## Installazione su iPhone (link diretto)
+## Web app: installazione da Safari
 
 L'app è una Progressive Web App: non passa dall'App Store.
 
