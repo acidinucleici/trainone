@@ -169,3 +169,14 @@ textarea, pre, code { -webkit-user-select: text; user-select: text; }
   background: #2d3140; color: var(--text); padding: 10px 18px; border-radius: 999px;
   font-size: 14px; z-index: 10; max-width: 90vw; text-align: center;
 }
+
+/* Link video YouTube */
+.ex-item { display: flex; align-items: center; gap: 10px; }
+.ex-item > div { flex: 1; min-width: 0; }
+.yt-chip, .yt-btn {
+  text-decoration: none; font-weight: 700; color: #fff; background: #e62117;
+  border-radius: 999px; white-space: nowrap;
+}
+.yt-chip { font-size: 13px; padding: 7px 12px; flex-shrink: 0; }
+.yt-btn { align-self: flex-start; font-size: 15px; padding: 10px 16px; margin-top: 16px; }
+.yt-chip:active, .yt-btn:active { filter: brightness(1.2); }

@@ -42,6 +42,7 @@ function normalizeConfig(raw) {
     autoAdvance: s0.autoAdvance !== false,
     beeps: s0.beeps !== false,
     defaultRest: num(s0.defaultRest) ?? 60,
+    videoSuffix: s0.videoSuffix !== undefined ? String(s0.videoSuffix) : 'esercizio esecuzione',
   };
   if (!(settings.defaultRest >= 0)) throw new Error('settings.defaultRest deve essere un numero ≥ 0.');
 
@@ -83,6 +84,8 @@ function normalizeConfig(raw) {
         weight: e.weight !== undefined ? String(e.weight) : '',
         notes: e.notes ? String(e.notes) : '',
         image: e.image ? String(e.image) : '',
+        video: e.video ? String(e.video) : '',
+        videoQuery: e.videoQuery ? String(e.videoQuery) : '',
         rest,
         restAfter,
       };
@@ -174,6 +177,17 @@ function exSummary(e) {
   return parts.join(' · ');
 }
 
+/** Link al video: URL esplicito ("video") o ricerca YouTube generata dal nome. */
+function videoUrl(e) {
+  if (/^https?:\/\//i.test(e.video)) return e.video;
+  const q = e.videoQuery || [e.name, config.settings.videoSuffix].filter(Boolean).join(' ');
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+}
+
+function videoLink(e, cls) {
+  return `<a class="${cls}" href="${esc(videoUrl(e))}" target="_blank" rel="noopener">▶ Video</a>`;
+}
+
 /* ---------------- Navigazione viste ---------------- */
 
 function show(view) {
@@ -233,7 +247,7 @@ function openDetail(session) {
     <div class="stat"><b>~${fmtDuration(estimateSeconds(steps))}</b><span>durata</span></div>`;
   $('#detail-list').innerHTML = session.exercises.map((e) => e.type === 'rest'
     ? `<li class="rest-item"><b>⏸ ${esc(e.name)}</b><span>${fmtTime(e.duration)}</span></li>`
-    : `<li><b>${esc(e.name)}</b><span>${esc(exSummary(e))}</span></li>`).join('');
+    : `<li class="ex-item"><div><b>${esc(e.name)}</b><span>${esc(exSummary(e))}</span></div>${videoLink(e, 'yt-chip')}</li>`).join('');
   show('detail');
 }
 
@@ -433,7 +447,8 @@ function renderStep(delta) {
           <button class="btn primary" data-t="pause" id="btn-pause">Avvia</button>
         </div></div>` : ''}
       ${e.description ? `<div class="ex-desc">${esc(e.description)}</div>` : ''}
-      ${e.image ? `<img class="ex-img" src="${esc(e.image)}" alt="" onerror="this.remove()">` : ''}`;
+      ${e.image ? `<img class="ex-img" src="${esc(e.image)}" alt="" onerror="this.remove()">` : ''}
+      <a class="yt-btn" href="${esc(videoUrl(e))}" target="_blank" rel="noopener">▶ Guarda come si fa su YouTube</a>`;
   }
 
   // anteprima del prossimo

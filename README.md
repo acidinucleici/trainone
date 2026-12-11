@@ -40,6 +40,7 @@ bip anche con l'interruttore silenzioso, vibrazione, apertura diretta di file `.
 - Arrivati a un **recupero** parte in automatico un timer con il tempo configurato
   (pausa, ±15 s, salta; bip negli ultimi 3 secondi e passaggio automatico all'esercizio successivo)
 - Esercizi **a tempo** (`duration`) con timer da avviare
+- Pulsante **▶ Video** per ogni esercizio: apre la ricerca YouTube col nome (o un video scelto nel JSON)
 - Schermo sempre acceso durante l'allenamento, ripresa della sessione se chiudi l'app
 - Funziona **completamente offline** dopo la prima apertura: si apre subito dalla memoria del telefono
   (anche con segnale scarso) e si aggiorna da sola in background quando c'è rete
@@ -97,6 +98,8 @@ https://acidinucleici.github.io/trainone/?config=https://esempio.com/mio-program
 | `weight` | Carico (testo libero) |
 | `notes` | Note brevi |
 | `image` | URL immagine opzionale |
+| `videoQuery` | Testo della ricerca YouTube (default: nome + `videoSuffix`) |
+| `video` | Link a un video preciso: sostituisce la ricerca |
 | `rest` | Recupero in secondi tra le serie (default: `defaultRest`) |
 | `restAfter` | Recupero dopo l'ultima serie (default: `rest`) |
 | `type: "rest"` | Elemento di sola pausa, con `duration` |
@@ -106,6 +109,7 @@ https://acidinucleici.github.io/trainone/?config=https://esempio.com/mio-program
 | `autoAdvance` | A fine recupero passa da solo all'esercizio successivo (default `true`) |
 | `beeps` | Segnali acustici (default `true`; su iPhone non suonano con l'interruttore silenzioso attivo) |
 | `defaultRest` | Recupero di default in secondi (default `60`) |
+| `videoSuffix` | Parole aggiunte al nome nella ricerca YouTube (default `"esercizio esecuzione"`, `""` per nessuna) |
 
 Un esempio completo è in [`esempio.json`](esempio.json).
 

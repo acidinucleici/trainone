@@ -99,7 +99,8 @@
   "settings": {
     "autoAdvance": true,   // a fine recupero passa da solo all'esercizio
     "beeps": true,         // bip negli ultimi 3 secondi
-    "defaultRest": 60      // recupero di default (secondi)
+    "defaultRest": 60,     // recupero di default (secondi)
+    "videoSuffix": "esercizio esecuzione"  // aggiunto alla ricerca YouTube
   },
   "sessions": [
     {
@@ -115,7 +116,9 @@
           "reps": 12,          // numero o testo ("8-10", "max")
           "weight": "20 kg",   // opzionale
           "rest": 60,          // recupero tra le serie (s)
-          "restAfter": 90      // recupero dopo l'ultima serie (s)
+          "restAfter": 90,     // recupero dopo l'ultima serie (s)
+          "videoQuery": "push up tecnica",  // opzionale: testo ricerca YouTube
+          "video": "https://youtu.be/…"     // opzionale: link a un video preciso
         },
         { "name": "Plank", "sets": 3, "duration": 45, "rest": 30 },
         { "type": "rest", "name": "Pausa", "duration": 120 }
