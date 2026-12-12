@@ -56,6 +56,22 @@ L'app è una Progressive Web App: non passa dall'App Store.
 > Il deploy su GitHub Pages avviene in automatico (workflow `.github/workflows/pages.yml`)
 > a ogni push su `main`. Se Pages non è ancora attivo: *Settings → Pages → Source: GitHub Actions*.
 
+## Editor visivo a blocchi
+
+Nella cartella [`editor/`](editor/) c'è un editor per creare e modificare la scheda senza scrivere JSON:
+**https://acidinucleici.github.io/trainone/editor/** (anche dall'app: **{ } → Apri l'editor visivo**).
+
+- Sessioni ed esercizi come blocchi espandibili: aggiungi, duplica (es. la sessione della settimana dopo),
+  sposta su/giù, elimina; pause (`"type": "rest"`) come blocchi blu
+- Scelta **Ripetizioni / Tempo**, recuperi con il valore ereditato mostrato come suggerimento
+- "+ Da esercizio esistente" per riusare un esercizio già definito in un'altra sessione
+- Validazione in tempo reale con le stesse regole dell'app, annulla/ripeti (Ctrl+Z), bozza salvata in automatico
+- JSON generato sempre visibile (e modificabile); l'ordine delle chiavi segue la scheda di esempio
+  e i campi sconosciuti vengono conservati
+- **File → Salva nell'app** (stesso browser), **Copia JSON** (da incollare nell'app installata sulla Home), **Scarica .json**
+
+La scheda di esempio *Full Body 8 settimane* è in [`editor/scheda-full-body.json`](editor/scheda-full-body.json).
+
 ## Configurazione JSON
 
 Dall'app tocca **{ }** per modificare il JSON, caricarlo da file o da URL, esportarlo.

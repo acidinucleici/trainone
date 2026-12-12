@@ -180,3 +180,6 @@ textarea, pre, code { -webkit-user-select: text; user-select: text; }
 .yt-chip { font-size: 13px; padding: 7px 12px; flex-shrink: 0; }
 .yt-btn { align-self: flex-start; font-size: 15px; padding: 10px 16px; margin-top: 16px; }
 .yt-chip:active, .yt-btn:active { filter: brightness(1.2); }
+
+a.btn { text-decoration: none; }
+.btn.full { grid-column: 1 / -1; }

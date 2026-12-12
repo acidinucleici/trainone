@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0f13">
+  <title>TrainOne – Editor scheda</title>
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body data-tab="blocks">
+  <header class="top">
+    <div class="top-row">
+      <a class="back" href="../" title="Apri l'app">‹ App</a>
+      <h1>Editor scheda</h1>
+      <div class="tb">
+        <button data-act="undo" title="Annulla (Ctrl+Z)" id="btn-undo">↶</button>
+        <button data-act="redo" title="Ripeti (Ctrl+Shift+Z)" id="btn-redo">↷</button>
+        <button data-act="menu" class="primary" id="btn-menu">File ▾</button>
+      </div>
+    </div>
+    <div id="status" class="status"></div>
+    <nav class="tabs">
+      <button data-tab="blocks" class="on">Blocchi</button>
+      <button data-tab="json">JSON</button>
+    </nav>
+    <div id="menu" class="menu hidden">
+      <button data-act="save-app">💾 Salva nell'app (questo browser)</button>
+      <button data-act="load-app">📥 Carica dall'app</button>
+      <button data-act="download">⬇️ Scarica file .json</button>
+      <button data-act="copy">📋 Copia JSON</button>
+      <label class="as-btn">📂 Importa file .json<input type="file" id="file" accept=".json,application/json,text/plain" hidden></label>
+      <button data-act="paste">✍️ Incolla / modifica JSON</button>
+      <hr>
+      <button data-act="sample">⭐ Carica la scheda Full Body (esempio)</button>
+      <button data-act="new">🆕 Nuova scheda vuota</button>
+      <hr>
+      <button data-act="expand-all">⊞ Espandi tutto</button>
+      <button data-act="collapse-all">⊟ Comprimi tutto</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main id="blocks" class="blocks">
+      <section class="card settings" data-scope="settings" id="settings"></section>
+      <div id="sessions"></div>
+      <button class="add-session" data-act="add-s">+ Nuova sessione</button>
+    </main>
+
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <b>JSON generato</b>
+        <span class="grow"></span>
+        <button data-act="apply-json" id="btn-apply" class="primary hidden">Applica modifiche</button>
+        <button data-act="copy">Copia</button>
+      </div>
+      <textarea id="json" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <p class="small muted">Puoi modificare il testo qui sopra e premere <b>Applica modifiche</b>: i blocchi si aggiornano.</p>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="../config.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

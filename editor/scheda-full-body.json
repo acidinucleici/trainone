@@ -1,0 +1,470 @@
+{
+  "settings": {
+    "autoAdvance": true,
+    "beeps": true,
+    "defaultRest": 60
+  },
+  "sessions": [
+    {
+      "id": "full-body-sett-1-2",
+      "name": "Full Body – settimane 1-2",
+      "description": "Scheda così com'è, focus sulla tecnica. Circa 50 minuti.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Cyclette",
+          "description": "Riscaldamento. Busto dritto (meglio la cyclette con schienale). Primi 2 minuti molto leggeri, poi resistenza 3-5 su 10, 70-90 giri/min. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 60
+        },
+        {
+          "name": "Goblet squat su panca",
+          "description": "Manubrio tenuto al petto, piedi alla larghezza delle spalle, peso sui talloni. Scendi fino a sederti sulla panca e risali con la schiena dritta e le ginocchia in linea con le punte.",
+          "sets": 3,
+          "reps": 20,
+          "weight": "10 kg",
+          "rest": 75
+        },
+        {
+          "name": "Croci su panca con manubri",
+          "description": "Sdraiato su panca piana, gomiti leggermente piegati e fissi. Apri le braccia ad arco fino a sentire l'allungamento del petto, poi richiudi lentamente. Schiena appoggiata.",
+          "sets": 3,
+          "reps": 15,
+          "weight": "Leggero",
+          "rest": 60,
+          "notes": "Per alzarti dalla panca girati di lato, senza scatti."
+        },
+        {
+          "name": "Croci inverse con elastico",
+          "description": "In piedi, braccia tese davanti all'altezza delle spalle. Apri le braccia di lato stringendo le scapole, poi torna piano. Addome contratto, senza inarcare la schiena.",
+          "sets": 3,
+          "reps": 15,
+          "weight": "Elastico medio",
+          "rest": 50
+        },
+        {
+          "name": "Rematore a un braccio su panca",
+          "description": "Tira il gomito indietro stringendo la scapola, senza alzare la spalla.",
+          "sets": 2,
+          "reps": "15 per lato",
+          "weight": "Leggero",
+          "rest": 45,
+          "notes": "Inizia dal lato più debole, stesse ripetizioni sul lato forte."
+        },
+        {
+          "name": "Face pull con elastico",
+          "description": "Elastico all'altezza del viso, tira verso la fronte aprendo i gomiti.",
+          "sets": 2,
+          "reps": 15,
+          "weight": "Elastico leggero",
+          "rest": 45
+        },
+        {
+          "name": "Scivolamenti al muro (wall slide)",
+          "description": "Schiena e avambracci al muro, sali con le braccia senza alzare le spalle verso le orecchie.",
+          "sets": 2,
+          "reps": 10,
+          "rest": 30,
+          "restAfter": 60
+        },
+        {
+          "name": "Camminata (tapis roulant)",
+          "description": "Pausa attiva a passo svelto, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Dead bug",
+          "description": "Sdraiato sulla schiena, braccia verso il soffitto e ginocchia a 90°. Schiaccia la zona lombare a terra, allunga lentamente un braccio e la gamba opposta senza staccare la schiena, e torna. Alterna i lati.",
+          "sets": 3,
+          "reps": "8 per lato",
+          "rest": 45,
+          "notes": "Sostituisce il crunch a gambe sollevate per proteggere la schiena."
+        },
+        {
+          "name": "Plank",
+          "description": "Su avambracci e punte dei piedi, corpo in linea da testa a talloni. Glutei e addome contratti, il bacino non cade né sale.",
+          "sets": 2,
+          "duration": 45,
+          "rest": 45,
+          "restAfter": 60,
+          "notes": "Se senti fastidio alla schiena, fallo sulle ginocchia o riduci a 20-30 sec."
+        },
+        {
+          "name": "Ellittica",
+          "description": "Defaticamento, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Chin tuck (retrazione del mento)",
+          "description": "Porta il mento indietro come a fare il doppio mento, collo lungo. Tieni 3 secondi.",
+          "sets": 2,
+          "reps": "10 (tenuta 3 sec)",
+          "rest": 30
+        },
+        {
+          "name": "Allungamento del trapezio",
+          "description": "Inclina la testa verso la spalla opposta, spalla rilassata in basso. Alterna i lati.",
+          "sets": 4,
+          "duration": 30,
+          "rest": 10,
+          "notes": "2 serie per lato; tieni più a lungo il lato più rigido."
+        }
+      ]
+    },
+    {
+      "id": "full-body-sett-3-4",
+      "name": "Full Body – settimane 3-4",
+      "description": "Carico +10-20% sugli esercizi con i pesi, ripetizioni a 15. Plank a 60 secondi.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Cyclette",
+          "description": "Riscaldamento. Busto dritto (meglio la cyclette con schienale). Primi 2 minuti molto leggeri, poi resistenza 3-5 su 10, 70-90 giri/min. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 60
+        },
+        {
+          "name": "Goblet squat su panca",
+          "description": "Manubrio tenuto al petto, piedi alla larghezza delle spalle, peso sui talloni. Scendi fino a sederti sulla panca e risali con la schiena dritta e le ginocchia in linea con le punte.",
+          "sets": 3,
+          "reps": 15,
+          "weight": "12-14 kg",
+          "rest": 75
+        },
+        {
+          "name": "Croci su panca con manubri",
+          "description": "Sdraiato su panca piana, gomiti leggermente piegati e fissi. Apri le braccia ad arco fino a sentire l'allungamento del petto, poi richiudi lentamente. Schiena appoggiata.",
+          "sets": 3,
+          "reps": 15,
+          "weight": "Leggero",
+          "rest": 60,
+          "notes": "Per alzarti dalla panca girati di lato, senza scatti."
+        },
+        {
+          "name": "Croci inverse con elastico",
+          "description": "In piedi, braccia tese davanti all'altezza delle spalle. Apri le braccia di lato stringendo le scapole, poi torna piano. Addome contratto, senza inarcare la schiena.",
+          "sets": 3,
+          "reps": 15,
+          "weight": "Elastico medio",
+          "rest": 50
+        },
+        {
+          "name": "Rematore a un braccio al cavo, da seduto",
+          "description": "Tira il gomito indietro stringendo la scapola, senza alzare la spalla. Da seduto la schiena è sostenuta.",
+          "sets": 2,
+          "reps": "12 per lato",
+          "weight": "Leggero",
+          "rest": 45,
+          "notes": "Inizia dal lato più debole, stesse ripetizioni sul lato forte."
+        },
+        {
+          "name": "Face pull con elastico",
+          "description": "Elastico all'altezza del viso, tira verso la fronte aprendo i gomiti.",
+          "sets": 2,
+          "reps": 15,
+          "weight": "Elastico leggero",
+          "rest": 45
+        },
+        {
+          "name": "Scivolamenti al muro (wall slide)",
+          "description": "Schiena e avambracci al muro, sali con le braccia senza alzare le spalle verso le orecchie.",
+          "sets": 2,
+          "reps": 10,
+          "rest": 30,
+          "restAfter": 60
+        },
+        {
+          "name": "Camminata (tapis roulant)",
+          "description": "Pausa attiva a passo svelto, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Dead bug",
+          "description": "Sdraiato sulla schiena, braccia verso il soffitto e ginocchia a 90°. Schiaccia la zona lombare a terra, allunga lentamente un braccio e la gamba opposta senza staccare la schiena, e torna. Alterna i lati.",
+          "sets": 3,
+          "reps": "8 per lato",
+          "rest": 45,
+          "notes": "Sostituisce il crunch a gambe sollevate per proteggere la schiena."
+        },
+        {
+          "name": "Plank",
+          "description": "Su avambracci e punte dei piedi, corpo in linea da testa a talloni. Glutei e addome contratti, il bacino non cade né sale.",
+          "sets": 2,
+          "duration": 60,
+          "rest": 45,
+          "restAfter": 60,
+          "notes": "Se senti fastidio alla schiena, fallo sulle ginocchia o riduci a 20-30 sec."
+        },
+        {
+          "name": "Ellittica",
+          "description": "Defaticamento, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Chin tuck (retrazione del mento)",
+          "description": "Porta il mento indietro come a fare il doppio mento, collo lungo. Tieni 3 secondi.",
+          "sets": 2,
+          "reps": "10 (tenuta 3 sec)",
+          "rest": 30
+        },
+        {
+          "name": "Allungamento del trapezio",
+          "description": "Inclina la testa verso la spalla opposta, spalla rilassata in basso. Alterna i lati.",
+          "sets": 4,
+          "duration": 30,
+          "rest": 10,
+          "notes": "2 serie per lato; tieni più a lungo il lato più rigido."
+        }
+      ]
+    },
+    {
+      "id": "full-body-sett-5-6",
+      "name": "Full Body – settimane 5-6",
+      "description": "Ancora carico, ripetizioni a 12. Si aggiunge la lat machine per la schiena.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Cyclette",
+          "description": "Riscaldamento. Busto dritto (meglio la cyclette con schienale). Primi 2 minuti molto leggeri, poi resistenza 3-5 su 10, 70-90 giri/min. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 60
+        },
+        {
+          "name": "Goblet squat su panca",
+          "description": "Manubrio tenuto al petto, piedi alla larghezza delle spalle, peso sui talloni. Scendi fino a sederti sulla panca e risali con la schiena dritta e le ginocchia in linea con le punte.",
+          "sets": 3,
+          "reps": 12,
+          "weight": "14-16 kg",
+          "rest": 75
+        },
+        {
+          "name": "Croci su panca con manubri",
+          "description": "Sdraiato su panca piana, gomiti leggermente piegati e fissi. Apri le braccia ad arco fino a sentire l'allungamento del petto, poi richiudi lentamente. Schiena appoggiata.",
+          "sets": 3,
+          "reps": 12,
+          "weight": "Leggero",
+          "rest": 60,
+          "notes": "Per alzarti dalla panca girati di lato, senza scatti."
+        },
+        {
+          "name": "Croci inverse con elastico",
+          "description": "In piedi, braccia tese davanti all'altezza delle spalle. Apri le braccia di lato stringendo le scapole, poi torna piano. Addome contratto, senza inarcare la schiena.",
+          "sets": 3,
+          "reps": 12,
+          "weight": "Elastico medio",
+          "rest": 50
+        },
+        {
+          "name": "Lat machine",
+          "description": "Seduto con la schiena dritta, tira la barra verso la parte alta del petto portando i gomiti in basso e indietro. Risali controllando.",
+          "sets": 3,
+          "reps": 12,
+          "weight": "Leggero",
+          "rest": 75,
+          "notes": "Nuovo esercizio di tirata per la schiena, dalla settimana 5."
+        },
+        {
+          "name": "Rematore a un braccio al cavo, da seduto",
+          "description": "Tira il gomito indietro stringendo la scapola, senza alzare la spalla. Da seduto la schiena è sostenuta.",
+          "sets": 2,
+          "reps": "12 per lato",
+          "weight": "Leggero",
+          "rest": 45,
+          "notes": "Inizia dal lato più debole, stesse ripetizioni sul lato forte."
+        },
+        {
+          "name": "Face pull con elastico",
+          "description": "Elastico all'altezza del viso, tira verso la fronte aprendo i gomiti.",
+          "sets": 2,
+          "reps": 15,
+          "weight": "Elastico leggero",
+          "rest": 45
+        },
+        {
+          "name": "Scivolamenti al muro (wall slide)",
+          "description": "Schiena e avambracci al muro, sali con le braccia senza alzare le spalle verso le orecchie.",
+          "sets": 2,
+          "reps": 10,
+          "rest": 30,
+          "restAfter": 60
+        },
+        {
+          "name": "Camminata (tapis roulant)",
+          "description": "Pausa attiva a passo svelto, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Dead bug",
+          "description": "Sdraiato sulla schiena, braccia verso il soffitto e ginocchia a 90°. Schiaccia la zona lombare a terra, allunga lentamente un braccio e la gamba opposta senza staccare la schiena, e torna. Alterna i lati.",
+          "sets": 3,
+          "reps": "8 per lato",
+          "rest": 45,
+          "notes": "Sostituisce il crunch a gambe sollevate per proteggere la schiena."
+        },
+        {
+          "name": "Plank",
+          "description": "Su avambracci e punte dei piedi, corpo in linea da testa a talloni. Glutei e addome contratti, il bacino non cade né sale.",
+          "sets": 2,
+          "duration": 60,
+          "rest": 45,
+          "restAfter": 60,
+          "notes": "Se senti fastidio alla schiena, fallo sulle ginocchia o riduci a 20-30 sec."
+        },
+        {
+          "name": "Ellittica",
+          "description": "Defaticamento, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Chin tuck (retrazione del mento)",
+          "description": "Porta il mento indietro come a fare il doppio mento, collo lungo. Tieni 3 secondi.",
+          "sets": 2,
+          "reps": "10 (tenuta 3 sec)",
+          "rest": 30
+        },
+        {
+          "name": "Allungamento del trapezio",
+          "description": "Inclina la testa verso la spalla opposta, spalla rilassata in basso. Alterna i lati.",
+          "sets": 4,
+          "duration": 30,
+          "rest": 10,
+          "notes": "2 serie per lato; tieni più a lungo il lato più rigido."
+        }
+      ]
+    },
+    {
+      "id": "full-body-sett-7-8",
+      "name": "Full Body – settimane 7-8",
+      "description": "4 serie sugli esercizi principali, plank 3 x 60 sec, cardio finale a 10 minuti.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Cyclette",
+          "description": "Riscaldamento. Busto dritto (meglio la cyclette con schienale). Primi 2 minuti molto leggeri, poi resistenza 3-5 su 10, 70-90 giri/min. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 60
+        },
+        {
+          "name": "Goblet squat su panca",
+          "description": "Manubrio tenuto al petto, piedi alla larghezza delle spalle, peso sui talloni. Scendi fino a sederti sulla panca e risali con la schiena dritta e le ginocchia in linea con le punte.",
+          "sets": 4,
+          "reps": 12,
+          "weight": "16 kg",
+          "rest": 90
+        },
+        {
+          "name": "Croci su panca con manubri",
+          "description": "Sdraiato su panca piana, gomiti leggermente piegati e fissi. Apri le braccia ad arco fino a sentire l'allungamento del petto, poi richiudi lentamente. Schiena appoggiata.",
+          "sets": 4,
+          "reps": 12,
+          "weight": "Leggero",
+          "rest": 60,
+          "notes": "Per alzarti dalla panca girati di lato, senza scatti."
+        },
+        {
+          "name": "Croci inverse con elastico",
+          "description": "In piedi, braccia tese davanti all'altezza delle spalle. Apri le braccia di lato stringendo le scapole, poi torna piano. Addome contratto, senza inarcare la schiena.",
+          "sets": 4,
+          "reps": 12,
+          "weight": "Elastico medio",
+          "rest": 50
+        },
+        {
+          "name": "Lat machine",
+          "description": "Seduto con la schiena dritta, tira la barra verso la parte alta del petto portando i gomiti in basso e indietro. Risali controllando.",
+          "sets": 4,
+          "reps": 12,
+          "weight": "Leggero",
+          "rest": 75
+        },
+        {
+          "name": "Rematore a un braccio al cavo, da seduto",
+          "description": "Tira il gomito indietro stringendo la scapola, senza alzare la spalla. Da seduto la schiena è sostenuta.",
+          "sets": 2,
+          "reps": "12 per lato",
+          "weight": "Leggero",
+          "rest": 45,
+          "notes": "Inizia dal lato più debole, stesse ripetizioni sul lato forte."
+        },
+        {
+          "name": "Face pull con elastico",
+          "description": "Elastico all'altezza del viso, tira verso la fronte aprendo i gomiti.",
+          "sets": 2,
+          "reps": 15,
+          "weight": "Elastico leggero",
+          "rest": 45
+        },
+        {
+          "name": "Scivolamenti al muro (wall slide)",
+          "description": "Schiena e avambracci al muro, sali con le braccia senza alzare le spalle verso le orecchie.",
+          "sets": 2,
+          "reps": 10,
+          "rest": 30,
+          "restAfter": 60
+        },
+        {
+          "name": "Camminata (tapis roulant)",
+          "description": "Pausa attiva a passo svelto, busto eretto. Battito 87-104 bpm.",
+          "sets": 1,
+          "duration": 300,
+          "restAfter": 30
+        },
+        {
+          "name": "Dead bug",
+          "description": "Sdraiato sulla schiena, braccia verso il soffitto e ginocchia a 90°. Schiaccia la zona lombare a terra, allunga lentamente un braccio e la gamba opposta senza staccare la schiena, e torna. Alterna i lati.",
+          "sets": 3,
+          "reps": "8 per lato",
+          "rest": 45,
+          "notes": "Sostituisce il crunch a gambe sollevate per proteggere la schiena."
+        },
+        {
+          "name": "Plank",
+          "description": "Su avambracci e punte dei piedi, corpo in linea da testa a talloni. Glutei e addome contratti, il bacino non cade né sale.",
+          "sets": 3,
+          "duration": 60,
+          "rest": 45,
+          "restAfter": 60,
+          "notes": "Se senti fastidio alla schiena, fallo sulle ginocchia o riduci a 20-30 sec."
+        },
+        {
+          "name": "Ellittica",
+          "description": "Defaticamento, busto eretto. Battito 104-122 bpm.",
+          "sets": 1,
+          "duration": 600,
+          "restAfter": 30
+        },
+        {
+          "name": "Chin tuck (retrazione del mento)",
+          "description": "Porta il mento indietro come a fare il doppio mento, collo lungo. Tieni 3 secondi.",
+          "sets": 2,
+          "reps": "10 (tenuta 3 sec)",
+          "rest": 30
+        },
+        {
+          "name": "Allungamento del trapezio",
+          "description": "Inclina la testa verso la spalla opposta, spalla rilassata in basso. Alterna i lati.",
+          "sets": 4,
+          "duration": 30,
+          "rest": 10,
+          "notes": "2 serie per lato; tieni più a lungo il lato più rigido."
+        }
+      ]
+    }
+  ]
+}

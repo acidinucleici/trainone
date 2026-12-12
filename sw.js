@@ -2,13 +2,19 @@
 // Strategia "cache prima": l'app si apre subito dalla memoria del telefono
 // (anche senza rete o con segnale scarso) e si aggiorna in background quando c'è rete.
 // Cambia VERSION ad ogni rilascio per forzare l'aggiornamento.
-const VERSION = 'trainone-v3';
+const VERSION = 'trainone-v4';
 const IMG_CACHE = 'trainone-img';
 const ASSETS = [
   './',
   'index.html',
   'style.css',
+  'config.js',
   'app.js',
+  'editor/',
+  'editor/index.html',
+  'editor/editor.css',
+  'editor/editor.js',
+  'editor/scheda-full-body.json',
   'esempio.json',
   'manifest.webmanifest',
   'icons/apple-touch-icon.png',
@@ -53,7 +59,15 @@ self.addEventListener('fetch', (e) => {
   // File dell'app: risposta immediata dalla cache + aggiornamento in background
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
-      const key = req.mode === 'navigate' ? 'index.html' : req;
+      // le pagine (es. /trainone/ o /trainone/editor/) sono salvate come …/index.html
+      let key = req;
+      if (req.mode === 'navigate') {
+        const u = new URL(req.url);
+        u.search = '';
+        u.hash = '';
+        if (u.pathname.endsWith('/')) u.pathname += 'index.html';
+        key = u.href;
+      }
       const cached = await cache.match(key, { ignoreSearch: true });
       const network = fetch(req)
         .then((res) => {
