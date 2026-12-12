@@ -17,6 +17,8 @@ let currentSession = null;
 let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
+let updatePending = false;  // aggiornamento da applicare a fine allenamento
+const APP_VERSION = '6';
 
 function applyConfigText(text) {
   const c = parseConfigText(text); // lancia se non valido
@@ -45,6 +47,7 @@ function videoLink(e, cls) {
 /* ---------------- Navigazione viste ---------------- */
 
 function show(view) {
+  if (view === 'home' && updatePending && !player) { location.reload(); return; }
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   $('#view-' + view).classList.remove('hidden');
   if (view === 'home') renderHome();
@@ -85,6 +88,7 @@ function renderHome() {
   }
 
   renderSoundBox();
+  $('#app-version').textContent = `TrainOne v${APP_VERSION}`;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').classList.toggle('hidden', !!standalone);
 }
@@ -631,8 +635,20 @@ async function boot() {
   show('home');
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // su iPhone l'app installata resta sospesa a lungo: controlla gli aggiornamenti a ogni ritorno
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
     navigator.serviceWorker.ready.then(() => $('#offline-status').classList.remove('hidden'));
+    // nuova versione installata: ricarica subito (o appena finito l'allenamento)
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      if (!player) location.reload();
+      else updatePending = true;
+    });
   }
 }
 

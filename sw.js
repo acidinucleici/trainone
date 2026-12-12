@@ -2,7 +2,7 @@
 // Strategia "cache prima": l'app si apre subito dalla memoria del telefono
 // (anche senza rete o con segnale scarso) e si aggiorna in background quando c'è rete.
 // Cambia VERSION ad ogni rilascio per forzare l'aggiornamento.
-const VERSION = 'trainone-v5';
+const VERSION = 'trainone-v6';
 const IMG_CACHE = 'trainone-img';
 const ASSETS = [
   './',
