@@ -18,7 +18,8 @@ let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
 let updatePending = false;  // aggiornamento da applicare a fine allenamento
-const APP_VERSION = '7';
+const APP_VERSION = '8';
+let lastAutoAdvance = 0;   // per non avanzare due volte se si tocca "Salta" mentre il timer scade
 
 function applyConfigText(text) {
   const c = parseConfigText(text); // lancia se non valido
@@ -459,8 +460,8 @@ function tick() {
     t.done = true;
     finalBeep();
     if (config.settings.autoAdvance) {
-      if (step.kind === 'rest') { go(1); return; }
-      if (step.kind === 'exercise') { setTimeout(() => { if (player && player.steps[player.index] === step) go(1); }, 900); }
+      if (step.kind === 'rest') { lastAutoAdvance = Date.now(); go(1); return; }
+      if (step.kind === 'exercise') { setTimeout(() => { if (player && player.steps[player.index] === step) { lastAutoAdvance = Date.now(); go(1); } }, 900); }
     }
     saveState();
     tick();
@@ -527,7 +528,12 @@ function bindEvents() {
   $('#btn-edit').onclick = openEditor;
   $('#btn-start').onclick = () => { unlockAudio(); clearState(); startPlayer(currentSession); };
   $('#btn-prev').onclick = () => { unlockAudio(); go(-1); };
-  $('#btn-next').onclick = () => { unlockAudio(); go(1); };
+  $('#btn-next').onclick = () => {
+    unlockAudio();
+    // il timer è appena scaduto e l'app è già passata avanti da sola: questo tocco era per lo step precedente
+    if (Date.now() - lastAutoAdvance < 700) return;
+    go(1);
+  };
   $('#btn-quit').onclick = () => {
     if (confirm('Interrompere l\'allenamento?')) { stopPlayer(); show('home'); }
   };

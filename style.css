@@ -14,6 +14,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* iOS: niente zoom col doppio tocco, così i tocchi rapidi su Avanti/Indietro non vengono scartati */
+html, body, button, a, label, input, textarea { touch-action: manipulation; }
 
 html, body {
   margin: 0; height: 100%;
@@ -91,7 +93,8 @@ textarea, pre, code { -webkit-user-select: text; user-select: text; }
   background: var(--card2); color: var(--text);
   font: inherit; font-size: 16px; font-weight: 600; text-align: center;
 }
-.btn:active { filter: brightness(1.2); }
+.btn { transition: transform .08s ease-out; }
+.btn:active { filter: brightness(1.2); transform: scale(.96); }
 .btn.primary { background: var(--accent); color: #05261b; }
 .btn.danger { color: var(--danger); }
 .btn.big { width: 100%; padding: 18px; font-size: 18px; }
