@@ -23,13 +23,6 @@
     </header>
     <div id="resume-box"></div>
     <div id="session-list" class="list"></div>
-    <div class="sound-box">
-      <div class="sound-row">
-        <button class="btn" id="btn-test-sound">🔊 Prova suono</button>
-        <label class="switch hidden" id="opt-silent-row"><input type="checkbox" id="opt-silent"> Suona anche in silenzioso</label>
-      </div>
-      <p class="small muted" id="sound-note"></p>
-    </div>
     <p class="hint ok hidden" id="offline-status">✓ Disponibile anche offline</p>
     <p class="hint small" id="app-version"></p>
     <p class="hint" id="install-hint">
@@ -102,6 +95,14 @@
         <button class="btn" id="btn-url">Carica da URL</button>
         <button class="btn" id="btn-export">Esporta</button>
         <button class="btn danger" id="btn-reset">Ripristina esempio</button>
+      </div>
+      <div class="sound-box">
+        <h3>Segnali acustici</h3>
+        <div class="sound-row">
+          <button class="btn" id="btn-test-sound">🔊 Prova suono</button>
+          <label class="switch hidden" id="opt-silent-row"><input type="checkbox" id="opt-silent"> Suona anche in silenzioso</label>
+        </div>
+        <p class="small muted" id="sound-note"></p>
       </div>
       <details class="help">
         <summary>Formato del JSON</summary>

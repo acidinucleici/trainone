@@ -18,7 +18,7 @@ let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
 let updatePending = false;  // aggiornamento da applicare a fine allenamento
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 
 function applyConfigText(text) {
   const c = parseConfigText(text); // lancia se non valido
@@ -87,7 +87,6 @@ function renderHome() {
     box.innerHTML = '';
   }
 
-  renderSoundBox();
   $('#app-version').textContent = `TrainOne v${APP_VERSION}`;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').classList.toggle('hidden', !!standalone);
@@ -471,6 +470,7 @@ function tick() {
 /* ---------------- Editor JSON ---------------- */
 
 function openEditor() {
+  renderSoundBox();
   $('#json-input').value = rawConfigText;
   $('#json-error').classList.add('hidden');
   show('editor');
