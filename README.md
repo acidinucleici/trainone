@@ -40,6 +40,9 @@ bip anche con l'interruttore silenzioso, vibrazione, apertura diretta di file `.
 - Arrivati a un **recupero** parte in automatico un timer con il tempo configurato
   (pausa, ±15 s, salta; bip negli ultimi 3 secondi e passaggio automatico all'esercizio successivo)
 - Esercizi **a tempo** (`duration`) con timer da avviare
+- Segnali di fine timer più forti, con lampo dello schermo; **🔊 Prova suono** in home;
+  avviso "Audio in pausa – tocca per riattivare" se iOS sospende l'audio (blocco schermo, notifiche, chiamate);
+  opzione **Suona anche in silenzioso** su iOS 17+
 - Pulsante **▶ Video** per ogni esercizio: apre la ricerca YouTube col nome (o un video scelto nel JSON)
 - Schermo sempre acceso durante l'allenamento, ripresa della sessione se chiudi l'app
 - Funziona **completamente offline** dopo la prima apertura: si apre subito dalla memoria del telefono

@@ -23,6 +23,13 @@
     </header>
     <div id="resume-box"></div>
     <div id="session-list" class="list"></div>
+    <div class="sound-box">
+      <div class="sound-row">
+        <button class="btn" id="btn-test-sound">🔊 Prova suono</button>
+        <label class="switch hidden" id="opt-silent-row"><input type="checkbox" id="opt-silent"> Suona anche in silenzioso</label>
+      </div>
+      <p class="small muted" id="sound-note"></p>
+    </div>
     <p class="hint ok hidden" id="offline-status">✓ Disponibile anche offline</p>
     <p class="hint" id="install-hint">
       Per installarla: in Safari tocca <b>Condividi</b> → <b>Aggiungi a schermata Home</b>.
@@ -56,6 +63,7 @@
       </div>
       <div id="elapsed" class="small muted mono">0:00</div>
     </header>
+    <button id="audio-warn" class="audio-warn hidden">🔇 Audio in pausa – tocca per riattivare i bip</button>
     <main id="stage" class="stage"></main>
     <div id="next-up" class="next-up"></div>
     <footer class="bottom nav">
@@ -132,6 +140,7 @@
     </div>
   </section>
 
+  <div id="flash" class="flash"></div>
   <div id="toast" class="toast hidden"></div>
 
   <script src="config.js"></script>

@@ -84,6 +84,7 @@ function renderHome() {
     box.innerHTML = '';
   }
 
+  renderSoundBox();
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').classList.toggle('hidden', !!standalone);
 }
@@ -105,41 +106,119 @@ function openDetail(session) {
   show('detail');
 }
 
-/* ---------------- Audio / feedback ---------------- */
+/* ---------------- Audio / feedback ----------------
+   Su iPhone:
+   - l'AudioContext si sblocca solo dentro un tocco dell'utente;
+   - dopo blocco schermo, notifiche o chiamate passa a "interrupted"/"suspended"
+     e va riattivato (meglio se dentro un tocco);
+   - con l'interruttore silenzioso Web Audio è muto, a meno di impostare
+     navigator.audioSession.type = 'playback' (iOS 17+).
+*/
 
+const LS_SILENT = 'trainone.soundInSilent';
 let audioCtx = null;
-function unlockAudio() {
-  // iOS: l'AudioContext va creato/sbloccato dentro un gesto dell'utente
+let audioOut = null;
+
+const silentModeOn = () => localStorage.getItem(LS_SILENT) === '1';
+
+function applyAudioSession() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    g.gain.value = 0.0001;
-    o.connect(g).connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.01);
-  } catch (_) { /* audio non disponibile */ }
+    if (navigator.audioSession) navigator.audioSession.type = silentModeOn() ? 'playback' : 'auto';
+  } catch (_) { /* non supportato */ }
 }
 
-function beep(freq = 880, dur = 0.15, vol = 0.4) {
-  if (!audioCtx || !config.settings.beeps) return;
+function unlockAudio() {
   try {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t); o.stop(t + dur + 0.02);
+    applyAudioSession();
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      // compressore: suoni più forti e uniformi senza distorcere
+      audioOut = audioCtx.createDynamicsCompressor();
+      audioOut.connect(audioCtx.destination);
+      audioCtx.onstatechange = updateAudioWarning;
+    }
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    // un buffer muto completa lo sblocco su iOS
+    const src = audioCtx.createBufferSource();
+    src.buffer = audioCtx.createBuffer(1, 1, 22050);
+    src.connect(audioCtx.destination);
+    src.start(0);
+  } catch (_) { /* audio non disponibile */ }
+  updateAudioWarning();
+}
+
+function tone(freq, start, dur, vol) {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'square';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+  g.gain.setValueAtTime(vol, start + Math.max(0.02, dur - 0.05));
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g).connect(audioOut);
+  o.start(start);
+  o.stop(start + dur + 0.03);
+}
+
+/** Suona una sequenza [[frequenza, ritardo, durata], …]; riattiva l'audio se serve. */
+function playPattern(notes, force = false) {
+  if (!force && !config.settings.beeps) return;
+  if (!audioCtx) return;
+  const requested = Date.now();
+  const play = () => {
+    if (Date.now() - requested > 1500) return; // troppo in ritardo: meglio non suonare a sproposito
+    const t0 = audioCtx.currentTime + 0.04;   // piccolo margine: iOS scarta i suoni "nel passato"
+    notes.forEach(([f, off, d]) => tone(f, t0 + off, d, 0.3));
+  };
+  try {
+    if (audioCtx.state === 'running') play();
+    else audioCtx.resume().then(() => { if (audioCtx.state === 'running') play(); }).catch(() => {});
   } catch (_) { /* ignora */ }
 }
 
+function beepTick() {
+  playPattern([[880, 0, 0.16]]);
+}
+
 function finalBeep() {
-  beep(988, 0.25); setTimeout(() => beep(1319, 0.5), 260);
+  playPattern([[988, 0, 0.18], [988, 0.24, 0.18], [1319, 0.48, 0.5]]);
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  flashScreen();
+}
+
+/** Lampo a schermo intero: si nota anche se il suono non si sente. */
+function flashScreen() {
+  const f = $('#flash');
+  f.classList.remove('on');
+  void f.offsetWidth;
+  f.classList.add('on');
+}
+
+/** Avviso nel player quando iOS ha messo in pausa l'audio. */
+function updateAudioWarning() {
+  const el = $('#audio-warn');
+  if (!el) return;
+  const show = !!player && config.settings.beeps && (!audioCtx || audioCtx.state !== 'running');
+  el.classList.toggle('hidden', !show);
+}
+
+function testSound() {
+  unlockAudio();
+  playPattern([[880, 0, 0.16], [880, 0.5, 0.16], [880, 1, 0.16], [988, 1.5, 0.18], [988, 1.74, 0.18], [1319, 1.98, 0.5]], true);
+}
+
+function renderSoundBox() {
+  const hasSession = !!navigator.audioSession;
+  $('#opt-silent-row').classList.toggle('hidden', !hasSession);
+  $('#opt-silent').checked = silentModeOn();
+  $('#sound-note').textContent = hasSession
+    ? (silentModeOn()
+      ? 'I bip suonano anche in silenzioso. Può mettere in pausa la musica di altre app.'
+      : 'Con l\'interruttore silenzioso attivo i bip non si sentono.')
+    : 'Con l\'interruttore silenzioso attivo i bip non si sentono: tienilo spento durante l\'allenamento.';
 }
 
 async function requestWakeLock() {
@@ -346,6 +425,7 @@ function onTimerControl(action) {
 
 function tick() {
   if (!player) return;
+  updateAudioWarning();
   $('#elapsed').textContent = fmtTime((Date.now() - player.startedAt) / 1000);
   const t = player.timer;
   if (!t) return;
@@ -369,7 +449,7 @@ function tick() {
   // bip di countdown 3-2-1
   if (secs >= 1 && secs <= 3 && t.lastBeep !== secs) {
     t.lastBeep = secs;
-    beep(660, 0.12);
+    beepTick();
   }
 
   if (rem <= 0) {
@@ -496,9 +576,23 @@ function bindEvents() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && player) {
       requestWakeLock();
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
       tick();
     }
   });
+
+  // ogni tocco riattiva l'audio se iOS l'ha messo in pausa (blocco schermo, notifiche, chiamate)
+  const wake = () => { if (!audioCtx || audioCtx.state !== 'running') unlockAudio(); };
+  document.addEventListener('touchend', wake, { capture: true, passive: true });
+  document.addEventListener('click', wake, { capture: true });
+
+  $('#audio-warn').onclick = () => { unlockAudio(); toast('Audio riattivato'); };
+  $('#btn-test-sound').onclick = testSound;
+  $('#opt-silent').onchange = (e) => {
+    localStorage.setItem(LS_SILENT, e.target.checked ? '1' : '0');
+    applyAudioSession();
+    renderSoundBox();
+  };
 }
 
 /* ---------------- Avvio ---------------- */

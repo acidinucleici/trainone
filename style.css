@@ -183,3 +183,18 @@ textarea, pre, code { -webkit-user-select: text; user-select: text; }
 
 a.btn { text-decoration: none; }
 .btn.full { grid-column: 1 / -1; }
+
+/* Suoni */
+.sound-box { margin: 16px 16px 0; background: var(--card); border-radius: var(--radius); padding: 14px; }
+.sound-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sound-row .btn { padding: 10px 14px; font-size: 15px; }
+.switch { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+.sound-box p { margin: 8px 0 0; }
+.audio-warn {
+  margin: 0 16px 6px; border: 0; border-radius: 12px; padding: 12px;
+  background: rgba(251, 191, 36, .15); color: #fbbf24; font: inherit; font-size: 15px; font-weight: 600;
+}
+.flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+.flash.on { animation: flash 0.9s ease-out; }
+@keyframes flash { 0% { opacity: .55; } 25% { opacity: 0; } 40% { opacity: .4; } 100% { opacity: 0; } }
