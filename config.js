@@ -5,6 +5,28 @@
    validazione/normalizzazione del JSON, step del player, formattazione.
    ============================================================ */
 
+/* ---------------- Ponte verso l'app nativa iOS ----------------
+   Dentro l'app TrainOne per iPhone esiste window.webkit.messageHandlers.trainone:
+   le funzioni native (notifiche, schermo acceso, vibrazione, condivisione) passano da qui.
+   Nella web app normale nativeCall() non fa nulla e restituisce false. */
+const NATIVE = typeof window !== 'undefined' && !!(window.webkit && window.webkit.messageHandlers
+  && window.webkit.messageHandlers.trainone);
+
+function nativeCall(type, data = {}) {
+  if (!NATIVE) return false;
+  try {
+    window.webkit.messageHandlers.trainone.postMessage(Object.assign({ type }, data));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+if (NATIVE) {
+  window.addEventListener('error', (e) => nativeCall('log', { message: `JS: ${e.message} (${e.filename}:${e.lineno})` }));
+  window.addEventListener('unhandledrejection', (e) => nativeCall('log', { message: `JS promise: ${e.reason}` }));
+}
+
 /* ---------------- Configurazione ---------------- */
 
 function num(v) {

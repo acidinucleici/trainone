@@ -1,3 +1,7 @@
 ios/TrainOne.xcodeproj/
 ios/TrainOne/Info.plist
 ios/build/
+native-ios/TrainOne.xcodeproj/
+native-ios/TrainOne/Info.plist
+native-ios/TrainOne/web/
+native-ios/build/

@@ -562,6 +562,7 @@ function requireValid() {
 
 async function copyJson() {
   const text = jsonText();
+  if (nativeCall('copy', { text })) { toast('JSON copiato'); return; }
   try {
     await navigator.clipboard.writeText(text);
   } catch (_) {
@@ -572,6 +573,7 @@ async function copyJson() {
 }
 
 function download() {
+  if (nativeCall('share', { text: jsonText() + '\n', filename: 'trainone-scheda.json' })) return;
   const blob = new Blob([jsonText() + '\n'], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -740,7 +742,7 @@ async function boot() {
   snapshot();
   if (msg) toast(msg);
 
-  if ('serviceWorker' in navigator) {
+  if (!NATIVE && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
   }
 }

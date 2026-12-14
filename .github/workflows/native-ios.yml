@@ -1,0 +1,98 @@
+name: App iOS nativa (IPA per iloader)
+
+on:
+  push:
+    branches: [claude/ios-native]
+    paths:
+      - "native-ios/**"
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "esempio.json"
+      - "editor/**"
+      - ".github/workflows/native-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: native-ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Strumenti
+        run: brew install xcodegen
+
+      - name: Prepara progetto (web app + Xcode)
+        working-directory: native-ios
+        run: |
+          ./sync-web.sh
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
+          xcodegen generate
+
+      - name: Compila per iPhone (senza firma)
+        working-directory: native-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project TrainOne.xcodeproj -target TrainOne -configuration Release \
+            -sdk iphoneos ONLY_ACTIVE_ARCH=NO SYMROOT=build/device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee device.log | grep -E "error:|BUILD" || true
+          test -d build/device/Release-iphoneos/TrainOne.app || { grep -B2 -A6 "error:" device.log | head -120; exit 1; }
+          ls build/device/Release-iphoneos/TrainOne.app/web
+
+      - name: Crea IPA
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R native-ios/build/device/Release-iphoneos/TrainOne.app Payload/
+          zip -qry TrainOne.ipa Payload
+          ls -la TrainOne.ipa
+
+      - name: Prova sul simulatore (screenshot)
+        working-directory: native-ios
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcodebuild -project TrainOne.xcodeproj -target TrainOne -configuration Debug \
+            -sdk iphonesimulator SYMROOT=build/sim CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY="-" \
+            build > sim.log 2>&1 || { tail -50 sim.log; exit 1; }
+          APP=build/sim/Debug-iphonesimulator/TrainOne.app
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant notifications com.trainone.app || true
+          mkdir -p shots
+          shoot() {
+            xcrun simctl terminate "$UDID" com.trainone.app || true
+            xcrun simctl launch --stdout="$PWD/shots/$1.log" --stderr="$PWD/shots/$1.err" "$UDID" com.trainone.app -startPath "$2"
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/$1.png"
+          }
+          shoot 1-home ""
+          shoot 2-editor "editor/"
+          shoot 3-player "#demo-player"
+          cat shots/*.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TrainOne-native
+          path: |
+            TrainOne.ipa
+            native-ios/shots/
+
+      - name: Pubblica release "ios-native-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-native-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create ios-native-latest TrainOne.ipa \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "TrainOne nativa iOS (build ${GITHUB_RUN_NUMBER})" \
+            --notes "IPA non firmato: installalo con iloader (Import IPA) o AltStore/SideStore. Commit ${GITHUB_SHA}."

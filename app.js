@@ -88,9 +88,10 @@ function renderHome() {
     box.innerHTML = '';
   }
 
-  $('#app-version').textContent = `TrainOne v${APP_VERSION}`;
+  $('#app-version').textContent = `TrainOne v${APP_VERSION}${NATIVE ? ` · app iPhone ${window.TrainOneNative?.version || ''}` : ''}`;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  $('#install-hint').classList.toggle('hidden', !!standalone);
+  $('#install-hint').classList.toggle('hidden', !!standalone || NATIVE);
+  if (NATIVE) $('#offline-status').classList.remove('hidden');
 }
 
 function openDetail(session) {
@@ -126,6 +127,7 @@ let audioOut = null;
 const silentModeOn = () => localStorage.getItem(LS_SILENT) === '1';
 
 function applyAudioSession() {
+  if (NATIVE) return; // nell'app nativa la sessione audio la gestisce iOS (suona anche in silenzioso)
   try {
     if (navigator.audioSession) navigator.audioSession.type = silentModeOn() ? 'playback' : 'auto';
   } catch (_) { /* non supportato */ }
@@ -185,11 +187,13 @@ function playPattern(notes, force = false) {
 
 function beepTick() {
   playPattern([[880, 0, 0.16]]);
+  nativeCall('haptic', { style: 'light' });
 }
 
 function finalBeep() {
   playPattern([[988, 0, 0.18], [988, 0.24, 0.18], [1319, 0.48, 0.5]]);
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  nativeCall('haptic', { style: 'success' });
   flashScreen();
 }
 
@@ -215,6 +219,12 @@ function testSound() {
 }
 
 function renderSoundBox() {
+  if (NATIVE) {
+    $('#opt-silent-row').classList.add('hidden');
+    $('#sound-note').textContent = 'App iPhone: i bip suonano anche con l\'interruttore silenzioso, senza fermare la musica. '
+      + 'A schermo bloccato arriva una notifica a fine recupero.';
+    return;
+  }
   const hasSession = !!navigator.audioSession;
   $('#opt-silent-row').classList.toggle('hidden', !hasSession);
   $('#opt-silent').checked = silentModeOn();
@@ -226,6 +236,7 @@ function renderSoundBox() {
 }
 
 async function requestWakeLock() {
+  if (nativeCall('keepAwake', { on: true })) return;
   try {
     if ('wakeLock' in navigator && !wakeLock) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -234,6 +245,7 @@ async function requestWakeLock() {
   } catch (_) { /* non supportato */ }
 }
 function releaseWakeLock() {
+  nativeCall('keepAwake', { on: false });
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
 
@@ -247,6 +259,27 @@ function saveState() {
     startedAt: player.startedAt,
     timer: player.timer,
   }));
+  syncNativeTimer();
+}
+
+/** App nativa: programma la notifica di fine timer (arriva anche a schermo bloccato). */
+let nativeTimerAt = null;
+function syncNativeTimer() {
+  if (!NATIVE) return;
+  const t = player && player.timer;
+  const at = t && t.paused === null && t.endsAt && !t.done ? t.endsAt : null;
+  if (at === nativeTimerAt) return;
+  nativeTimerAt = at;
+  if (!at) { nativeCall('cancelTimer'); return; }
+  const step = player.steps[player.index];
+  let title = 'Tempo scaduto';
+  let body = step.kind === 'exercise' ? step.ex.name : '';
+  if (step.kind === 'rest') {
+    title = 'Recupero finito';
+    const n = nextExerciseStep(player.index);
+    if (n) body = n.ex.sets > 1 ? `Ora: ${n.ex.name} – serie ${n.set} di ${n.ex.sets}` : `Ora: ${n.ex.name}`;
+  }
+  nativeCall('scheduleTimer', { at, title, body });
 }
 function loadState() {
   try { return JSON.parse(localStorage.getItem(LS_STATE)); } catch (_) { return null; }
@@ -327,6 +360,8 @@ function stopPlayer() {
   player = null;
   clearState();
   releaseWakeLock();
+  nativeTimerAt = null;
+  nativeCall('cancelTimer');
 }
 
 function ringSvg(cls) {
@@ -497,6 +532,7 @@ function saveEditor(text) {
 
 async function exportConfig() {
   const text = rawConfigText;
+  if (nativeCall('share', { text, filename: 'trainone.json' })) return;
   const file = new File([text], 'trainone.json', { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -605,6 +641,28 @@ function bindEvents() {
   };
 }
 
+/* ---------------- Importazione dall'app nativa ----------------
+   Chiamata quando si apre un file .json con "Apri in TrainOne"
+   o un link trainone://load?url=… */
+window.trainoneImport = (text) => {
+  try {
+    applyConfigText(text);
+    clearState();
+    if (!player) show('home');
+    toast('Configurazione caricata ✓');
+  } catch (e) {
+    alert('Configurazione non valida:\n' + e.message);
+  }
+};
+
+window.trainoneImportURL = async (url) => {
+  try {
+    window.trainoneImport(await fetchText(url));
+  } catch (e) {
+    alert('Impossibile caricare la configurazione:\n' + e.message);
+  }
+};
+
 /* ---------------- Avvio ---------------- */
 
 async function boot() {
@@ -640,7 +698,20 @@ async function boot() {
 
   show('home');
 
-  if ('serviceWorker' in navigator) {
+  // usato dai test automatici dell'app nativa: avvia la prima sessione e va al primo recupero
+  if (location.hash === '#demo-player' && config.sessions[0]) {
+    history.replaceState(null, '', location.pathname);
+    startPlayer(config.sessions[0]);
+    go(1);
+  }
+
+  const pending = sessionStorage.getItem('trainone.pendingImport');
+  if (pending) {
+    sessionStorage.removeItem('trainone.pendingImport');
+    window.trainoneImport(pending);
+  }
+
+  if (!NATIVE && 'serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then((reg) => {
       // su iPhone l'app installata resta sospesa a lungo: controlla gli aggiornamenti a ogni ritorno
