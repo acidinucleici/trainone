@@ -77,7 +77,7 @@ jobs:
           shoot 1-home ""
           shoot 2-editor "editor/"
           shoot 3-player "#demo-player"
-          cat shots/*.log || true
+          grep -h TrainOne shots/*.err shots/*.log || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -92,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ios-native-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create ios-native-latest TrainOne.ipa \
+          gh release create ios-native-latest TrainOne.ipa native-ios/shots/*.png \
             --target "$GITHUB_SHA" --prerelease \
             --title "TrainOne nativa iOS (build ${GITHUB_RUN_NUMBER})" \
             --notes "IPA non firmato: installalo con iloader (Import IPA) o AltStore/SideStore. Commit ${GITHUB_SHA}."

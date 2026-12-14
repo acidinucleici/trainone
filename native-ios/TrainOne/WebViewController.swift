@@ -58,7 +58,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
-        if type != "log" && type != "haptic" { print("[TrainOne] bridge: \(type)") }
+        if type != "log" && type != "haptic" { NSLog("[TrainOne] bridge: %@", type) }
         switch type {
         case "keepAwake":
             let on = body["on"] as? Bool ?? false
@@ -81,7 +81,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "copy":
             UIPasteboard.general.string = body["text"] as? String ?? ""
         case "log":
-            print("[TrainOne] \(body["message"] ?? "")")
+            NSLog("[TrainOne] %@", String(describing: body["message"] ?? ""))
         default:
             break
         }
