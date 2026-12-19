@@ -88,7 +88,7 @@ function renderHome() {
     box.innerHTML = '';
   }
 
-  $('#app-version').textContent = `TrainOne v${APP_VERSION}${NATIVE ? ` · app iPhone ${window.TrainOneNative?.version || ''}` : ''}`;
+  $('#app-version').textContent = `TrainOne v${APP_VERSION}${NATIVE ? ` · app ${IS_ANDROID ? 'Android' : 'iPhone'} ${window.TrainOneNative?.version || ''}` : ''}`;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').classList.toggle('hidden', !!standalone || NATIVE);
   if (NATIVE) $('#offline-status').classList.remove('hidden');
@@ -221,8 +221,10 @@ function testSound() {
 function renderSoundBox() {
   if (NATIVE) {
     $('#opt-silent-row').classList.add('hidden');
-    $('#sound-note').textContent = 'App iPhone: i bip suonano anche con l\'interruttore silenzioso, senza fermare la musica. '
-      + 'A schermo bloccato arriva una notifica a fine recupero.';
+    $('#sound-note').textContent = IS_ANDROID
+      ? 'App Android: i bip seguono il volume multimediale. A schermo bloccato arriva una notifica a fine recupero.'
+      : 'App iPhone: i bip suonano anche con l\'interruttore silenzioso, senza fermare la musica. '
+        + 'A schermo bloccato arriva una notifica a fine recupero.';
     return;
   }
   const hasSession = !!navigator.audioSession;

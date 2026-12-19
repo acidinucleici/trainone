@@ -1,12 +1,15 @@
 # TrainOne
 
-App per iPhone per gestire sessioni di allenamento configurate tramite JSON.
+App per iPhone e Android per gestire sessioni di allenamento configurate tramite JSON.
 
 - **Web app (PWA)** nella radice del repository – si installa da Safari: https://acidinucleici.github.io/trainone/
 - **App nativa iOS** – contiene la stessa web app e aggiunge notifiche, bip in silenzioso, schermo acceso
   e vibrazione. Si installa con **iloader** (Import IPA). Codice e istruzioni nel branch
   [`claude/ios-native`](https://github.com/acidinucleici/trainone/tree/claude/ios-native/native-ios), file da installare:
   **https://github.com/acidinucleici/trainone/releases/download/ios-native-latest/TrainOne.ipa**
+- **App Android** (Android 8-16) – stessa web app con notifiche, schermo acceso e vibrazione.
+  Codice e istruzioni in [`android/`](android/README.md), file da installare:
+  **https://github.com/acidinucleici/trainone/releases/download/android-latest/TrainOne.apk**
 
 ## Funzioni
 - Elenco sessioni → dettaglio → player esercizio per esercizio

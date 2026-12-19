@@ -12,6 +12,8 @@
 const NATIVE = typeof window !== 'undefined' && !!(window.webkit && window.webkit.messageHandlers
   && window.webkit.messageHandlers.trainone);
 
+const IS_ANDROID = NATIVE && typeof window !== 'undefined' && window.TrainOneNative?.platform === 'android';
+
 function nativeCall(type, data = {}) {
   if (!NATIVE) return false;
   try {

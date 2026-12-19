@@ -1,0 +1,72 @@
+plugins {
+    id 'com.android.application'
+}
+
+// La web app (radice del repository) viene copiata negli asset dell'APK a ogni build.
+def webAssets = layout.buildDirectory.dir('generated/webassets')
+def syncWeb = tasks.register('syncWeb', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'app.js', 'config.js', 'style.css', 'esempio.json',
+                'manifest.webmanifest', 'icons/**', 'editor/**'
+    }
+    into webAssets.map { it.dir('web') }
+}
+
+android {
+    namespace 'app.trainone'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.trainone'
+        minSdk 26
+        targetSdk 36   // Android 16
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '2.0.0'
+    }
+
+    signingConfigs {
+        release {
+            // Chiave fissa: serve perché gli aggiornamenti si installino sopra la versione precedente.
+            // Si può sostituire con una propria via variabili d'ambiente (vedi android/README.md).
+            storeFile file(System.getenv('TRAINONE_KEYSTORE') ?: '../keystore/trainone-sideload.p12')
+            storeType 'pkcs12'
+            storePassword System.getenv('TRAINONE_KEYSTORE_PASSWORD') ?: 'trainone-sideload'
+            keyAlias System.getenv('TRAINONE_KEY_ALIAS') ?: 'trainone'
+            keyPassword System.getenv('TRAINONE_KEYSTORE_PASSWORD') ?: 'trainone-sideload'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(webAssets.get().asFile)
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+tasks.named('preBuild') { dependsOn syncWeb }
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.activity:activity:1.10.1'
+}

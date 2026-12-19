@@ -2,3 +2,7 @@ native-ios/TrainOne.xcodeproj/
 native-ios/TrainOne/Info.plist
 native-ios/TrainOne/web/
 native-ios/build/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
