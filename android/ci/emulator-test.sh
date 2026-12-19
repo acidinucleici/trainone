@@ -12,6 +12,9 @@ shoot() {
   sleep 10
   adb exec-out screencap -p > "$OUT/$1.png"
 }
+# primo avvio: WebView si inizializza (lento sull'emulatore)
+adb shell am start -W -n app.trainone/.MainActivity
+sleep 20
 shoot 1-home ""
 shoot 2-editor "editor/"
 shoot 3-player "#demo-player"
