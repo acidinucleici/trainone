@@ -37,7 +37,9 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Compila APK firmato
-        run: gradle -p android assembleRelease --stacktrace
+        run: |
+          # i server Maven a volte rispondono "troppe richieste": si riprova
+          for i in 1 2 3; do gradle -p android assembleRelease && exit 0; sleep 30; done; exit 1
 
       - name: Verifica firma
         run: |
