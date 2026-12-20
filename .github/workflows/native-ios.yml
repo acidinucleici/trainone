@@ -74,6 +74,8 @@ jobs:
             sleep 8
             xcrun simctl io "$UDID" screenshot "shots/$1.png"
           }
+          # primo avvio: WebKit si inizializza (lento sul simulatore)
+          xcrun simctl launch "$UDID" com.trainone.app; sleep 15
           shoot 1-home ""
           shoot 2-editor "editor/"
           shoot 3-player "#demo-player"
