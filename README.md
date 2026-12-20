@@ -40,6 +40,9 @@ Nella cartella [`editor/`](editor/) c'è un editor per creare e modificare la sc
 
 - Sessioni ed esercizi come blocchi espandibili: aggiungi, duplica (es. la sessione della settimana dopo),
   sposta su/giù, elimina; pause (`"type": "rest"`) come blocchi blu
+- **Circuiti**: blocchi arancioni *Inizia circuito* e *Fine circuito*; gli esercizi in mezzo vengono rientrati
+  e fanno parte del circuito. **+ Circuito** li crea già insieme, ＋ sul blocco *Fine circuito* aggiunge un esercizio
+  dentro, ⧉ e ✕ sui blocchi del circuito duplicano o eliminano il circuito intero
 - Scelta **Ripetizioni / Tempo**, recuperi con il valore ereditato mostrato come suggerimento
 - "+ Da esercizio esistente" per riusare un esercizio già definito in un'altra sessione
 - Validazione in tempo reale con le stesse regole dell'app, annulla/ripeti (Ctrl+Z), bozza salvata in automatico
@@ -96,6 +99,31 @@ https://acidinucleici.github.io/trainone/?config=https://esempio.com/mio-program
 | `rest` | Recupero in secondi tra le serie (default: `defaultRest`) |
 | `restAfter` | Recupero dopo l'ultima serie (default: `rest`) |
 | `type: "rest"` | Elemento di sola pausa, con `duration` |
+
+### Circuiti
+
+Un circuito è tutto ciò che sta tra un blocco `{"type": "circuitStart"}` e il successivo `{"type": "circuitEnd"}`
+nella lista `exercises`. Gli esercizi in mezzo si fanno uno dopo l'altro (una volta per giro, `sets` viene ignorato)
+e il tutto si ripete per il numero di giri; dentro un circuito si possono mettere anche pause (`"type": "rest"`).
+
+```json
+{ "type": "circuitStart", "name": "Circuito total body", "rounds": 3, "rest": 20, "roundRest": 60 },
+{ "name": "Squat jump", "duration": 40 },
+{ "name": "Push-up", "reps": 12 },
+{ "name": "Plank", "duration": 40, "rest": 30 },
+{ "type": "circuitEnd", "restAfter": 90 }
+```
+
+| Campo | Blocco | |
+|---|---|---|
+| `name`, `description` | `circuitStart` | Nome e descrizione del circuito (default "Circuito") |
+| `rounds` | `circuitStart` | Numero di giri (default 1) |
+| `rest` | `circuitStart` | Recupero tra un esercizio e l'altro, in secondi (default 0); un esercizio può avere il suo `rest` |
+| `roundRest` | `circuitStart` | Recupero tra un giro e l'altro (default: `defaultRest` della sessione) |
+| `autoStart` | `circuitStart` | Gli esercizi a tempo partono da soli, tranne il primo (default `true`) |
+| `restAfter` | `circuitEnd` | Recupero dopo il circuito (default: `defaultRest` della sessione) |
+
+Nel player un esercizio del circuito mostra il nome del circuito e "Giro 2 di 3 · 1/4".
 
 | `settings` | |
 |---|---|

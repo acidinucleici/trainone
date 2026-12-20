@@ -92,6 +92,59 @@
           "notes": "Ultima serie a cedimento"
         }
       ]
+    },
+    {
+      "id": "circuito-hiit",
+      "name": "Circuito HIIT",
+      "description": "Riscaldamento, un circuito a tempo da 3 giri e defaticamento. Circa 20 minuti.",
+      "defaultRest": 60,
+      "exercises": [
+        {
+          "name": "Corsa sul posto",
+          "description": "Riscaldamento a ritmo leggero, braccia sciolte.",
+          "sets": 1,
+          "duration": 120,
+          "restAfter": 30
+        },
+        {
+          "type": "circuitStart",
+          "name": "Circuito total body",
+          "description": "40 secondi di lavoro e 20 di recupero per esercizio. Gli esercizi a tempo partono da soli.",
+          "rounds": 3,
+          "rest": 20,
+          "roundRest": 60
+        },
+        {
+          "name": "Squat jump",
+          "description": "Squat e salto verso l'alto, atterra morbido sulle punte.",
+          "duration": 40
+        },
+        {
+          "name": "Push-up",
+          "description": "Corpo in linea, scendi col petto verso il pavimento. Sulle ginocchia se serve.",
+          "duration": 40
+        },
+        {
+          "name": "Mountain climber",
+          "description": "In posizione di plank porta le ginocchia al petto alternando, ritmo sostenuto.",
+          "duration": 40
+        },
+        {
+          "name": "Plank",
+          "description": "Su avambracci, corpo in linea da testa a talloni.",
+          "duration": 40
+        },
+        {
+          "type": "circuitEnd",
+          "restAfter": 60
+        },
+        {
+          "name": "Stretching",
+          "description": "Defaticamento: allunga gambe, schiena e spalle respirando lentamente.",
+          "sets": 1,
+          "duration": 180
+        }
+      ]
     }
   ]
 }
