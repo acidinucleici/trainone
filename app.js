@@ -18,7 +18,7 @@ let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
 let updatePending = false;  // aggiornamento da applicare a fine allenamento
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 let lastAutoAdvance = 0;   // per non avanzare due volte se si tocca "Salta" mentre il timer scade
 
 function applyConfigText(text) {
@@ -68,7 +68,7 @@ function renderHome() {
   const list = $('#session-list');
   list.innerHTML = config.sessions.map((s) => {
     const steps = buildSteps(s);
-    const nEx = s.exercises.filter((e) => e.type === 'exercise').length;
+    const nEx = allExercises(s).length;
     return `<button class="card" data-session="${esc(s.id)}">
       <h3>${esc(s.name)}</h3>
       ${s.description ? `<p>${esc(s.description)}</p>` : ''}
@@ -97,17 +97,22 @@ function renderHome() {
 function openDetail(session) {
   currentSession = session;
   const steps = buildSteps(session);
-  const exs = session.exercises.filter((e) => e.type === 'exercise');
-  const totalSets = exs.reduce((t, e) => t + e.sets, 0);
+  const exs = allExercises(session);
+  const totalSets = steps.filter((st) => st.kind === 'exercise').length;
   $('#detail-title').textContent = session.name;
   $('#detail-desc').textContent = session.description;
   $('#detail-stats').innerHTML = `
     <div class="stat"><b>${exs.length}</b><span>esercizi</span></div>
     <div class="stat"><b>${totalSets}</b><span>serie</span></div>
     <div class="stat"><b>~${fmtDuration(estimateSeconds(steps))}</b><span>durata</span></div>`;
-  $('#detail-list').innerHTML = session.exercises.map((e) => e.type === 'rest'
+  const item = (e) => e.type === 'rest'
     ? `<li class="rest-item"><b>⏸ ${esc(e.name)}</b><span>${fmtTime(e.duration)}</span></li>`
-    : `<li class="ex-item"><div><b>${esc(e.name)}</b><span>${esc(exSummary(e))}</span></div>${videoLink(e, 'yt-chip')}</li>`).join('');
+    : `<li class="ex-item"><div><b>${esc(e.name)}</b><span>${esc(exSummary(e))}</span></div>${videoLink(e, 'yt-chip')}</li>`;
+  $('#detail-list').innerHTML = session.exercises.map((e) => e.type === 'circuit'
+    ? `<li class="circuit-item"><div class="circuit-head"><b>🔁 ${esc(e.name)}</b><span>${esc(circuitSummary(e))}</span>
+        ${e.description ? `<p>${esc(e.description)}</p>` : ''}</div>
+        <ul class="ex-list">${e.exercises.map(item).join('')}</ul></li>`
+    : item(e)).join('');
   show('detail');
 }
 
@@ -279,7 +284,7 @@ function syncNativeTimer() {
   if (step.kind === 'rest') {
     title = 'Recupero finito';
     const n = nextExerciseStep(player.index);
-    if (n) body = n.ex.sets > 1 ? `Ora: ${n.ex.name} – serie ${n.set} di ${n.ex.sets}` : `Ora: ${n.ex.name}`;
+    if (n) body = `Ora: ${n.ex.name}${stepShort(n) ? ` – ${stepShort(n)}` : ''}`;
   }
   nativeCall('scheduleTimer', { at, title, body });
 }
@@ -321,8 +326,11 @@ function enterStep() {
     // il recupero parte automaticamente
     player.timer = { total: step.duration, endsAt: Date.now() + step.duration * 1000, paused: null, lastBeep: null, done: false };
   } else if (step.ex.duration) {
-    // esercizio a tempo: si avvia col pulsante
-    player.timer = { total: step.ex.duration, endsAt: null, paused: step.ex.duration, lastBeep: null, done: false };
+    // esercizio a tempo: si avvia col pulsante; nei circuiti parte da solo (tranne il primo esercizio)
+    const c = step.circuit;
+    const auto = c && c.autoStart && !(c.round === 1 && c.pos === 1);
+    player.timer = { total: step.ex.duration, endsAt: auto ? Date.now() + step.ex.duration * 1000 : null,
+      paused: auto ? null : step.ex.duration, lastBeep: null, done: false };
   } else {
     player.timer = null;
   }
@@ -411,7 +419,8 @@ function renderStep(delta) {
       : (e.reps ? `<div class="ex-target">${esc(e.reps)} <small>ripetizioni</small></div>` : '');
     const extra = [e.weight && `Carico: ${esc(e.weight)}`, e.notes && esc(e.notes)].filter(Boolean).join(' · ');
     stage.innerHTML = `
-      <span class="tag">${e.sets > 1 ? `Serie ${step.set} di ${e.sets}` : 'Esercizio'}</span>
+      ${step.circuit ? `<span class="circuit-name">🔁 ${esc(step.circuit.name)}</span>` : ''}
+      <span class="tag${step.circuit ? ' circ' : ''}">${stepLabel(step)}</span>
       <div class="ex-name">${esc(e.name)}</div>
       ${target}
       ${extra ? `<div class="ex-extra">${extra}</div>` : ''}
@@ -428,7 +437,7 @@ function renderStep(delta) {
   // anteprima del prossimo
   const nxt = nextExerciseStep(index);
   $('#next-up').innerHTML = nxt
-    ? `Prossimo: <b>${esc(nxt.ex.name)}</b>${nxt.ex.sets > 1 ? ` (serie ${nxt.set}/${nxt.ex.sets})` : ''}`
+    ? `Prossimo: <b>${esc(nxt.ex.name)}</b>${stepShort(nxt) ? ` (${stepShort(nxt)})` : ''}`
     : (index < steps.length - 1 ? '' : 'Ultimo step 💪');
 
   if (delta) {

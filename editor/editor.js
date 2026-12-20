@@ -17,8 +17,8 @@ const ORDER = {
   root: ['settings', 'sessions'],
   settings: ['autoAdvance', 'beeps', 'defaultRest', 'videoSuffix'],
   session: ['id', 'name', 'description', 'defaultRest', 'exercises'],
-  exercise: ['type', 'name', 'description', 'sets', 'reps', 'duration', 'weight',
-    'rest', 'restAfter', 'notes', 'image', 'videoQuery', 'video'],
+  exercise: ['type', 'name', 'description', 'rounds', 'sets', 'reps', 'duration', 'weight',
+    'rest', 'roundRest', 'restAfter', 'autoStart', 'notes', 'image', 'videoQuery', 'video'],
 };
 
 const $ = (s) => document.querySelector(s);
@@ -90,8 +90,51 @@ function uniqueId(base) {
   return id;
 }
 
-function blockSummary(e, s) {
+const isStart = (e) => e.type === 'circuitStart';
+const isEnd = (e) => e.type === 'circuitEnd';
+const isMarker = (e) => isStart(e) || isEnd(e);
+
+/** Per ogni blocco della sessione: in quale circuito si trova (indice del blocco "Inizia"). */
+function circuitInfo(s) {
+  const info = [];
+  let open = -1;
+  s.exercises.forEach((e, i) => {
+    if (isStart(e)) { info[i] = { role: 'start', start: i, end: -1 }; open = i; return; }
+    if (isEnd(e)) {
+      info[i] = { role: 'end', start: open, end: i };
+      if (open >= 0) info[open].end = i;
+      open = -1;
+      return;
+    }
+    info[i] = open >= 0 ? { role: 'in', start: open } : { role: null };
+  });
+  return info;
+}
+
+function blockName(e) {
+  if (e.type === 'rest') return '⏸ ' + (e.name || 'Recupero');
+  if (isStart(e)) return '🔁 Inizia circuito' + (isEmpty(e.name) ? '' : ': ' + e.name);
+  if (isEnd(e)) return '🔁 Fine circuito';
+  return e.name || '(senza nome)';
+}
+
+function blockSummary(e, s, ctx) {
   if (e.type === 'rest') return `Pausa · ${isFinite(e.duration) ? fmtTime(Number(e.duration)) : '?'}`;
+  if (isStart(e)) {
+    const r = e.rounds ?? 1;
+    const parts = [`${r} ${Number(r) === 1 ? 'giro' : 'giri'}`];
+    if (Number(e.rest) > 0) parts.push(`${e.rest}s tra esercizi`);
+    if (Number(r) > 1) parts.push(`${e.roundRest ?? sessionRest(s)}s tra giri`);
+    return parts.join(' · ');
+  }
+  if (isEnd(e)) return `poi recupero ${e.restAfter ?? sessionRest(s)}s`;
+  if (ctx) {
+    const parts = [e.duration !== undefined ? (isFinite(e.duration) ? fmtTime(Number(e.duration)) : '?') : `${e.reps ?? '?'} rip.`];
+    if (!isEmpty(e.weight)) parts.push(e.weight);
+    const r = e.rest ?? ctx.rest ?? 0;
+    if (Number(r) > 0) parts.push(`poi ${r}s`);
+    return parts.join(' · ');
+  }
   const parts = [];
   const sets = e.sets ?? 1;
   if (e.duration !== undefined) parts.push(`${sets} × ${isFinite(e.duration) ? fmtTime(Number(e.duration)) : '?'}`);
@@ -107,15 +150,16 @@ function sessionSummary(i) {
   const n = normalized && normalized.sessions[i];
   const s = data.sessions[i];
   if (!n) return `${s.exercises.length} blocchi`;
-  const ex = n.exercises.filter((e) => e.type === 'exercise');
-  const sets = ex.reduce((t, e) => t + e.sets, 0);
-  return `${ex.length} esercizi · ${sets} serie · ~${fmtDuration(estimateSeconds(buildSteps(n)))}`;
+  const steps = buildSteps(n);
+  const sets = steps.filter((st) => st.kind === 'exercise').length;
+  const nc = n.exercises.filter((e) => e.type === 'circuit').length;
+  return `${allExercises(n).length} esercizi${nc ? ` · ${nc} ${nc === 1 ? 'circuito' : 'circuiti'}` : ''} · ${sets} serie · ~${fmtDuration(estimateSeconds(steps))}`;
 }
 
 function library() {
   const map = new Map();
   data.sessions.forEach((s) => s.exercises.forEach((e) => {
-    if (e.type !== 'rest' && !isEmpty(e.name)) map.set(e.name, e);
+    if (e.type !== 'rest' && !isMarker(e) && !isEmpty(e.name)) map.set(e.name, e);
   }));
   return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], 'it'));
 }
@@ -155,7 +199,24 @@ function renderSettings() {
     </div>`;
 }
 
-function exerciseBody(e, s) {
+function exerciseBody(e, s, ctx) {
+  if (isStart(e)) {
+    return `<div class="grid">
+      ${field(e, 'name', 'Nome del circuito', 'text', { half: true, ph: 'Circuito' })}
+      ${field(e, 'rounds', 'Giri', 'int', { half: true, ph: '1', req: true })}
+      ${field(e, 'description', 'Descrizione', 'textarea', { full: true, rows: 2 })}
+      ${field(e, 'rest', 'Recupero tra esercizi (s)', 'num', { ph: '0' })}
+      ${field(e, 'roundRest', 'Recupero tra i giri (s)', 'num', { ph: `${sessionRest(s)} (default)` })}
+      ${field(e, 'autoStart', 'Gli esercizi a tempo partono da soli', 'bool')}
+      <p class="f full small muted">Gli esercizi tra questo blocco e “Fine circuito” si fanno uno dopo l'altro,
+        una volta per giro, e il tutto si ripete per il numero di giri.</p>
+    </div>`;
+  }
+  if (isEnd(e)) {
+    return `<div class="grid">
+      ${field(e, 'restAfter', 'Recupero dopo il circuito (s)', 'num', { ph: `${sessionRest(s)} (default)` })}
+    </div>`;
+  }
   if (e.type === 'rest') {
     return `<div class="grid">
       ${field(e, 'name', 'Nome', 'text', { half: true, ph: 'Recupero' })}
@@ -166,10 +227,11 @@ function exerciseBody(e, s) {
   const timed = e.duration !== undefined;
   const sr = sessionRest(s);
   const restVal = typeof e.rest === 'number' ? e.rest : sr;
+  const circRest = ctx ? (typeof ctx.rest === 'number' ? ctx.rest : 0) : 0;
   return `<div class="grid">
     ${field(e, 'name', 'Nome', 'text', { full: true, req: true })}
     ${field(e, 'description', 'Descrizione', 'textarea', { full: true })}
-    ${field(e, 'sets', 'Serie', 'int', { ph: '1' })}
+    ${ctx ? '' : field(e, 'sets', 'Serie', 'int', { ph: '1' })}
     <div class="f"><span>Tipo</span>
       <div class="seg">
         <button data-act="mode-reps" class="${timed ? '' : 'on'}">Ripetizioni</button>
@@ -180,8 +242,10 @@ function exerciseBody(e, s) {
     ? field(e, 'duration', 'Durata (s)', 'num', { req: true, hint: durHint(e.duration) })
     : field(e, 'reps', 'Ripetizioni', 'reps', { ph: 'es. 12 o "10 per lato"' })}
     ${field(e, 'weight', 'Carico', 'text', { ph: 'es. 10 kg' })}
-    ${field(e, 'rest', 'Recupero tra serie (s)', 'num', { ph: `${sr} (default)` })}
-    ${field(e, 'restAfter', 'Recupero dopo (s)', 'num', { ph: `${restVal} (= recupero)` })}
+    ${ctx
+    ? field(e, 'rest', 'Recupero dopo (s)', 'num', { ph: `${circRest} (circuito)` })
+    : `${field(e, 'rest', 'Recupero tra serie (s)', 'num', { ph: `${sr} (default)` })}
+    ${field(e, 'restAfter', 'Recupero dopo (s)', 'num', { ph: `${restVal} (= recupero)` })}`}
     ${field(e, 'notes', 'Note', 'textarea', { full: true, rows: 2 })}
     <details class="adv"${e.videoQuery || e.video || e.image ? ' open' : ''}>
       <summary>Video e immagine</summary>
@@ -194,27 +258,31 @@ function exerciseBody(e, s) {
   </div>`;
 }
 
-function exerciseHtml(e, s, si, ei) {
+function exerciseHtml(e, s, si, ei, info) {
   const key = `s${si}e${ei}`;
   const open = openKeys.has(key);
   const isRest = e.type === 'rest';
-  const name = isRest ? (e.name || 'Recupero') : (e.name || '(senza nome)');
-  return `<div class="blk ${isRest ? 'rest' : 'ex'}${open ? ' open' : ''}" data-s="${si}" data-e="${ei}">
+  const ci = info[ei];
+  const ctx = ci.role === 'in' ? s.exercises[ci.start] : null;
+  const kind = isStart(e) ? 'circ circ-start' : isEnd(e) ? 'circ circ-end' : isRest ? 'rest' : 'ex';
+  const unmatched = (ci.role === 'start' && ci.end < 0) || (ci.role === 'end' && ci.start < 0);
+  return `<div class="blk ${kind}${ci.role === 'in' ? ' in-circ' : ''}${unmatched ? ' bad-blk' : ''}${open ? ' open' : ''}" data-s="${si}" data-e="${ei}">
     <div class="blk-head" data-act="toggle">
       <span class="chev">▸</span>
       <span class="num">${ei + 1}</span>
       <div class="grow">
-        <div class="blk-name" data-name>${isRest ? '⏸ ' : ''}${esc(name)}</div>
-        <div class="sum" data-sum>${esc(blockSummary(e, s))}</div>
+        <div class="blk-name" data-name>${esc(blockName(e))}</div>
+        <div class="sum" data-sum>${esc(blockSummary(e, s, ctx))}</div>
       </div>
       <div class="acts">
-        <button data-act="dup" title="Duplica">⧉</button>
+        ${isEnd(e) ? '<button data-act="add-in" title="Aggiungi un esercizio nel circuito">＋</button>' : ''}
+        <button data-act="dup" title="${isMarker(e) ? 'Duplica il circuito intero' : 'Duplica'}">⧉</button>
         <button data-act="up" title="Sposta su"${ei === 0 ? ' disabled' : ''}>↑</button>
         <button data-act="down" title="Sposta giù"${ei === s.exercises.length - 1 ? ' disabled' : ''}>↓</button>
         <button data-act="del" class="danger" title="Elimina">✕</button>
       </div>
     </div>
-    ${open ? `<div class="blk-body">${exerciseBody(e, s)}</div>` : ''}
+    ${open ? `<div class="blk-body">${exerciseBody(e, s, ctx)}</div>` : ''}
   </div>`;
 }
 
@@ -245,10 +313,13 @@ function sessionHtml(s, si) {
         ${field(s, 'description', 'Descrizione', 'textarea', { full: true, rows: 2 })}
         ${field(s, 'defaultRest', 'Recupero di default (s)', 'num', { ph: `${settingsRest()} (impostazioni)` })}
       </div>
-      <div class="ex-list">${s.exercises.map((e, ei) => exerciseHtml(e, s, si, ei)).join('')}</div>
+      <div class="ex-list">${(() => { const info = circuitInfo(s); return s.exercises.map((e, ei) => exerciseHtml(e, s, si, ei, info)).join(''); })()}</div>
       <div class="add-row">
         <button data-act="add-ex">+ Esercizio</button>
         <button data-act="add-rest" class="add-rest">+ Pausa</button>
+        <button data-act="add-circuit" class="add-circ">+ Circuito</button>
+        <button data-act="add-cstart" class="add-circ">+ Inizia circuito</button>
+        <button data-act="add-cend" class="add-circ">+ Fine circuito</button>
         <select class="lib" data-act="add-lib">
           <option value="">+ Da esercizio esistente…</option>
           ${lib.map(([n]) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
@@ -278,7 +349,7 @@ function refresh() {
 
   const st = $('#status');
   if (normalized) {
-    const nEx = normalized.sessions.reduce((t, s) => t + s.exercises.filter((e) => e.type === 'exercise').length, 0);
+    const nEx = normalized.sessions.reduce((t, s) => t + allExercises(s).length, 0);
     st.className = 'status ok';
     st.innerHTML = `✓ JSON valido · ${normalized.sessions.length} sessioni · ${nEx} esercizi`;
   } else {
@@ -293,12 +364,16 @@ function refresh() {
     el.querySelector('[data-ssum]').textContent = sessionSummary(si);
     el.querySelector('.sess-head [data-name]').textContent = s.name || '(sessione senza nome)';
   });
+  const infos = new Map();
   $$('.blk').forEach((el) => {
-    const s = data.sessions[Number(el.dataset.s)];
-    const e = s.exercises[Number(el.dataset.e)];
-    const isRest = e.type === 'rest';
-    el.querySelector('[data-sum]').textContent = blockSummary(e, s);
-    el.querySelector('[data-name]').textContent = (isRest ? '⏸ ' : '') + (isRest ? (e.name || 'Recupero') : (e.name || '(senza nome)'));
+    const si = Number(el.dataset.s);
+    const s = data.sessions[si];
+    if (!infos.has(si)) infos.set(si, circuitInfo(s));
+    const ei = Number(el.dataset.e);
+    const e = s.exercises[ei];
+    const ci = infos.get(si)[ei];
+    el.querySelector('[data-sum]').textContent = blockSummary(e, s, ci.role === 'in' ? s.exercises[ci.start] : null);
+    el.querySelector('[data-name]').textContent = blockName(e);
   });
 
   if (!jsonDirty && document.activeElement !== $('#json')) $('#json').value = text;
@@ -383,7 +458,7 @@ function onInput(ev) {
   if (v === undefined) delete obj[k]; else obj[k] = v;
 
   if (el.dataset.kind !== 'bool') {
-    const required = (k === 'name' && obj.type !== 'rest') || (k === 'duration');
+    const required = (k === 'name' && !obj.type) || (k === 'duration') || (k === 'rounds');
     el.classList.toggle('bad', required && v === undefined);
   }
   if (k === 'duration') {
@@ -397,6 +472,14 @@ function onInput(ev) {
 
 function newExercise() { return { name: 'Nuovo esercizio', description: '', sets: 3, reps: 10 }; }
 function newPause() { return { type: 'rest', name: 'Pausa', duration: 60 }; }
+function newCircuitStart() { return { type: 'circuitStart', name: 'Circuito', rounds: 3, rest: 15, roundRest: 60 }; }
+function newCircuitEnd() { return { type: 'circuitEnd' }; }
+function newCircuitExercise() { return { name: 'Nuovo esercizio', duration: 30 }; }
+
+/** Chiude tutti i blocchi aperti di una sessione (dopo operazioni su più blocchi). */
+function closeBlocks(si) {
+  openKeys.forEach((k) => { if (k.startsWith(`s${si}e`)) openKeys.delete(k); });
+}
 
 function shiftOpenKeys(si, fromE, delta) {
   // aggiorna le chiavi dei blocchi aperti dopo inserimenti/eliminazioni
@@ -435,6 +518,37 @@ function exerciseAction(act, si, ei) {
   const list = s.exercises;
   const e = list[ei];
   const key = `s${si}e${ei}`;
+  if (isMarker(e) && (act === 'dup' || act === 'del' || act === 'add-in')) {
+    const ci = circuitInfo(s)[ei];
+    const a = ci.role === 'start' ? ei : ci.start;
+    const b = ci.role === 'end' ? ei : ci.end;
+    if (act === 'add-in' && a >= 0 && b >= 0) {
+      list.splice(b, 0, newCircuitExercise());
+      shiftOpenKeys(si, b, 1);
+      openKeys.add(`s${si}e${b}`);
+      render();
+      return;
+    }
+    if (act === 'dup' && a >= 0 && b >= 0) {
+      list.splice(b + 1, 0, ...clone(list.slice(a, b + 1)));
+      closeBlocks(si);
+      openKeys.add(`s${si}e${b + 1}`);
+      toast('Circuito duplicato');
+      render();
+      return;
+    }
+    if (act === 'del' && a >= 0 && b >= 0) {
+      const n = b - a - 1;
+      const choice = n > 0 ? confirm(`Eliminare anche i ${n} blocchi dentro il circuito?\n\nOK = elimina tutto il circuito\nAnnulla = elimina solo Inizia/Fine circuito (gli esercizi restano)`) : true;
+      if (choice) list.splice(a, b - a + 1);
+      else { list.splice(b, 1); list.splice(a, 1); }
+      closeBlocks(si);
+      snapshot();
+      toast(choice ? 'Circuito eliminato' : 'Circuito sciolto: gli esercizi restano', true);
+      render();
+      return;
+    }
+  }
   switch (act) {
     case 'toggle':
       openKeys.has(key) ? openKeys.delete(key) : openKeys.add(key);
@@ -513,9 +627,18 @@ function sessionAction(act, si) {
       break;
     case 'add-ex':
     case 'add-rest':
-      s.exercises.push(act === 'add-ex' ? newExercise() : newPause());
-      openKeys.add(`s${si}e${s.exercises.length - 1}`);
+    case 'add-cstart':
+    case 'add-cend':
+      s.exercises.push({ 'add-ex': newExercise, 'add-rest': newPause, 'add-cstart': newCircuitStart, 'add-cend': newCircuitEnd }[act]());
+      if (act !== 'add-cend') openKeys.add(`s${si}e${s.exercises.length - 1}`);
       break;
+    case 'add-circuit': {
+      const at = s.exercises.length;
+      s.exercises.push(newCircuitStart(), newCircuitExercise(), newCircuitEnd());
+      openKeys.add(`s${si}e${at}`);
+      openKeys.add(`s${si}e${at + 1}`);
+      break;
+    }
     default: return;
   }
   render();

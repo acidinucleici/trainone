@@ -9,6 +9,7 @@
   --rest: #60a5fa;
   --danger: #f87171;
   --warn: #fbbf24;
+  --circ: #f59e0b;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -99,6 +100,10 @@ button.danger { color: var(--danger); }
 .num { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 18px; text-align: center; }
 .blk-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blk.rest .blk-name { color: var(--rest); }
+.blk.circ { border-left-color: var(--circ); background: rgba(245, 158, 11, .08); }
+.blk.circ .blk-name { color: var(--circ); }
+.blk.in-circ { margin-left: 18px; border-left-color: var(--circ); position: relative; }
+.blk.in-circ::before { content: ''; position: absolute; left: -12px; top: -8px; bottom: -8px; border-left: 2px solid rgba(245, 158, 11, .45); }
 .blk.bad-blk { box-shadow: 0 0 0 1px var(--danger); }
 
 /* Campi */
@@ -133,6 +138,7 @@ details.adv .grid { margin-top: 8px; }
 .add-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .add-row button { background: transparent; border: 1px dashed var(--line); color: var(--accent); }
 .add-row button.add-rest { color: var(--rest); }
+.add-row button.add-circ { color: var(--circ); }
 select.lib { width: auto; flex: 1; min-width: 160px; font-size: 14px; padding: 8px; color: var(--muted); }
 .add-session { background: transparent; border: 1px dashed var(--line); color: var(--accent); padding: 16px; border-radius: 16px; font-size: 15px; }
 
@@ -145,6 +151,8 @@ select.lib { width: auto; flex: 1; min-width: 160px; font-size: 14px; padding: 8
   .top h1 { font-size: 16px; }
   .blk-name { white-space: normal; }
   .num { display: none; }
+  .blk.in-circ { margin-left: 12px; }
+  .blk.in-circ::before { left: -8px; }
   .sess-head { padding: 12px; }
   .sess-body { padding: 0 8px 10px; }
   .blk-head { gap: 8px; padding: 10px 6px 10px 10px; }
