@@ -25,6 +25,7 @@
       </div>
       <button class="icon-btn" id="btn-edit" aria-label="Programma e impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </header>
+    <div id="update-box"></div>
     <div id="resume-box"></div>
     <h2 class="section-title">Le tue sessioni</h2>
     <div id="session-list" class="list"></div>
@@ -109,6 +110,11 @@
           <label class="switch hidden" id="opt-silent-row"><input type="checkbox" id="opt-silent"> Suona anche in silenzioso</label>
         </div>
         <p class="small muted" id="sound-note"></p>
+      </div>
+      <div class="sound-box hidden" id="update-panel">
+        <h3>Aggiornamenti dell'app</h3>
+        <p class="small muted" id="update-status"></p>
+        <div class="sound-row"><button class="btn" id="btn-check-update">↻ Controlla aggiornamenti</button></div>
       </div>
       <details class="help">
         <summary>Formato del JSON</summary>

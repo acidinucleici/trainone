@@ -337,3 +337,16 @@ a.btn { text-decoration: none; }
 @media (min-width: 700px) {
   .view > * { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
 }
+
+/* ---------- Aggiornamenti app nativa ---------- */
+.card.update {
+  display: block; margin: 8px 16px 0; width: calc(100% - 32px);
+  background: linear-gradient(135deg, rgba(106, 168, 255, .22), rgba(106, 168, 255, .06) 60%), var(--surface);
+  border-color: rgba(106, 168, 255, .4); cursor: default;
+}
+.card.update:active { transform: none; }
+.card.update .eyebrow { color: var(--rest); text-transform: none; }
+.update-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.update-actions .btn { flex: 1; min-width: 140px; }
+.update-actions .btn.primary { background: var(--rest); color: #06213f; }
+#update-panel .sound-row { margin-top: 10px; }

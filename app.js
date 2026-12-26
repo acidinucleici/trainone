@@ -535,6 +535,7 @@ function tick() {
 
 function openEditor() {
   renderSoundBox();
+  renderUpdate();
   $('#json-input').value = rawConfigText;
   $('#json-error').classList.add('hidden');
   show('editor');
@@ -648,6 +649,7 @@ function bindEvents() {
   };
 
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !player) checkNativeUpdate(false);
     if (document.visibilityState === 'visible' && player) {
       requestWakeLock();
       if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
@@ -661,6 +663,7 @@ function bindEvents() {
   document.addEventListener('click', wake, { capture: true });
 
   $('#audio-warn').onclick = () => { unlockAudio(); toast('Audio riattivato'); };
+  $('#btn-check-update').onclick = () => checkNativeUpdate(true);
   $('#btn-test-sound').onclick = testSound;
   $('#opt-silent').onchange = (e) => {
     localStorage.setItem(LS_SILENT, e.target.checked ? '1' : '0');
@@ -690,6 +693,72 @@ window.trainoneImportURL = async (url) => {
     alert('Impossibile caricare la configurazione:\n' + e.message);
   }
 };
+
+/* ---------------- Aggiornamenti dell'app nativa ----------------
+   L'app iPhone/Android chiede a GitHub qual è l'ultima build pubblicata
+   (release ios-native-latest / android-latest, titolo "… (build N)")
+   e la confronta con la propria. Controllo all'avvio e al ritorno nell'app,
+   al massimo ogni 6 ore; "Controlla aggiornamenti" lo forza. */
+const UPDATE_API = 'https://api.github.com/repos/acidinucleici/trainone/releases/tags/';
+const LS_UPDATE = 'trainone.update.v1';
+const UPDATE_EVERY = 6 * 3600 * 1000;
+
+function myBuild() { return Number(window.TrainOneNative?.build || 0); }
+function loadUpdate() { try { return JSON.parse(localStorage.getItem(LS_UPDATE)) || {}; } catch (_) { return {}; } }
+
+async function checkNativeUpdate(force) {
+  if (!NATIVE || !myBuild()) return;
+  const saved = loadUpdate();
+  if (!force && saved.checkedAt && Date.now() - saved.checkedAt < UPDATE_EVERY) { renderUpdate(); return; }
+  try {
+    const tag = IS_ANDROID ? 'android-latest' : 'ios-native-latest';
+    const res = await fetch(UPDATE_API + tag, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rel = await res.json();
+    const m = /\(build (\d+)\)/.exec(rel.name || '');
+    const asset = (rel.assets || []).find((a) => /\.(apk|ipa)$/i.test(a.name));
+    localStorage.setItem(LS_UPDATE, JSON.stringify({
+      checkedAt: Date.now(),
+      latest: m ? Number(m[1]) : 0,
+      url: asset ? asset.browser_download_url : rel.html_url,
+      date: rel.published_at || '',
+      dismissed: saved.dismissed || 0,
+    }));
+    if (force) toast(m && Number(m[1]) > myBuild() ? 'Nuova versione disponibile' : 'Hai già l\'ultima versione ✓');
+  } catch (e) {
+    if (force) toast('Impossibile controllare gli aggiornamenti (serve la rete)');
+  }
+  renderUpdate();
+}
+
+function renderUpdate() {
+  if (!NATIVE || !myBuild()) return;
+  const u = loadUpdate();
+  const me = myBuild();
+  const newer = u.latest > me;
+  const box = $('#update-box');
+  if (box) {
+    box.innerHTML = newer && u.dismissed !== u.latest ? `<div class="card update">
+      <span class="eyebrow">Aggiornamento disponibile</span>
+      <h3>TrainOne build ${u.latest}</h3>
+      <p>${IS_ANDROID
+        ? `Hai la build ${me}. Scarica il nuovo APK e installalo sopra quello attuale: programmi e dati restano.`
+        : `Hai la build ${me}. Scarica TrainOne.ipa e reinstallalo con iloader dal computer: programmi e dati restano.`}</p>
+      <div class="update-actions">
+        <a class="btn primary" href="${esc(u.url)}" target="_blank" rel="noopener">${IS_ANDROID ? 'Scarica aggiornamento' : 'Scarica TrainOne.ipa'}</a>
+        <button class="btn" id="btn-update-later">Più tardi</button>
+      </div></div>` : '';
+    const later = $('#btn-update-later');
+    if (later) later.onclick = () => { localStorage.setItem(LS_UPDATE, JSON.stringify(Object.assign(loadUpdate(), { dismissed: u.latest }))); renderUpdate(); };
+  }
+  const panel = $('#update-panel');
+  if (panel) {
+    panel.classList.remove('hidden');
+    const when = u.checkedAt ? new Date(u.checkedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    $('#update-status').textContent = `Installata: build ${me}` +
+      (u.latest ? ` · ultima pubblicata: build ${u.latest}${newer ? ' (da aggiornare)' : ' ✓'}` : '') + ` · ultimo controllo: ${when}`;
+  }
+}
 
 /* ---------------- Avvio ---------------- */
 
@@ -725,6 +794,7 @@ async function boot() {
   }
 
   show('home');
+  checkNativeUpdate(false);
 
   // usato dai test automatici dell'app nativa: avvia la prima sessione e va al primo recupero
   if (location.hash === '#demo-player' && config.sessions[0]) {

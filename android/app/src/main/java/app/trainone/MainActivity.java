@@ -190,7 +190,7 @@ public class MainActivity extends ComponentActivity {
         // ponte JS -> nativo, uguale a quello iOS
         webView.addJavascriptInterface(new Bridge(), "TrainOneAndroid");
         String shim = "(function(){"
-                + "window.TrainOneNative={platform:'android',version:" + JSONObject.quote(appVersion()) + "};"
+                + "window.TrainOneNative={platform:'android',version:" + JSONObject.quote(appVersion()) + ",build:'" + appBuild() + "'};"
                 + "window.webkit=window.webkit||{};window.webkit.messageHandlers=window.webkit.messageHandlers||{};"
                 + "window.webkit.messageHandlers.trainone={postMessage:function(m){TrainOneAndroid.postMessage(JSON.stringify(m));}};"
                 + "})();";
@@ -312,6 +312,15 @@ public class MainActivity extends ComponentActivity {
     private void runWhenLoaded(String js) {
         if (pageLoaded) webView.evaluateJavascript(js, null);
         else pendingScripts.add(js);
+    }
+
+    /** Numero di build (versionCode = numero della build su GitHub), usato per gli aggiornamenti. */
+    private long appBuild() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
     }
 
     private String appVersion() {

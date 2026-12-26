@@ -25,7 +25,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         let content = WKUserContentController()
         content.add(WeakMessageHandler(self), name: "trainone")
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let bootstrap = "window.TrainOneNative = { platform: 'ios', version: '\(version)' };"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        let bootstrap = "window.TrainOneNative = { platform: 'ios', version: '\(version)', build: '\(build)' };"
         content.addUserScript(WKUserScript(source: bootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = content
 
