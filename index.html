@@ -7,7 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="TrainOne">
-  <meta name="theme-color" content="#0e0f13">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="color-scheme" content="dark">
   <title>TrainOne</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,11 +18,15 @@
 <body>
   <!-- HOME -->
   <section id="view-home" class="view">
-    <header class="topbar">
-      <h1>TrainOne</h1>
-      <button class="icon-btn" id="btn-edit" aria-label="Modifica JSON">{ }</button>
+    <header class="hero">
+      <div>
+        <p class="eyebrow" id="today"></p>
+        <h1>TrainOne</h1>
+      </div>
+      <button class="icon-btn" id="btn-edit" aria-label="Programma e impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </header>
     <div id="resume-box"></div>
+    <h2 class="section-title">Le tue sessioni</h2>
     <div id="session-list" class="list"></div>
     <p class="hint ok hidden" id="offline-status">✓ Disponibile anche offline</p>
     <p class="hint small" id="app-version"></p>
@@ -33,24 +38,24 @@
   <!-- DETTAGLIO SESSIONE -->
   <section id="view-detail" class="view hidden">
     <header class="topbar">
-      <button class="icon-btn" data-go="home" aria-label="Indietro">‹</button>
-      <h2 id="detail-title"></h2>
+      <button class="icon-btn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="spacer"></span>
     </header>
     <div class="scroll">
-      <p id="detail-desc" class="muted"></p>
+      <h1 id="detail-title" class="page-title"></h1>
+      <p id="detail-desc" class="muted lead"></p>
       <div id="detail-stats" class="stats"></div>
       <ol id="detail-list" class="ex-list"></ol>
     </div>
-    <footer class="bottom">
-      <button class="btn primary big" id="btn-start">Inizia allenamento</button>
+    <footer class="bottom glass">
+      <button class="btn primary big" id="btn-start"><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M8 5.5v13l11-6.5z"/></svg> Inizia allenamento</button>
     </footer>
   </section>
 
   <!-- PLAYER -->
   <section id="view-player" class="view hidden">
     <header class="topbar">
-      <button class="icon-btn" id="btn-quit" aria-label="Chiudi">✕</button>
+      <button class="icon-btn" id="btn-quit" aria-label="Chiudi allenamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="progress-wrap">
         <div class="progress"><div id="progress-bar"></div></div>
         <div id="progress-label" class="small muted"></div>
@@ -58,10 +63,10 @@
       <div id="elapsed" class="small muted mono">0:00</div>
     </header>
     <button id="audio-warn" class="audio-warn hidden">🔇 Audio in pausa – tocca per riattivare i bip</button>
-    <main id="stage" class="stage"></main>
+    <main id="stage" class="stage" aria-live="polite"></main>
     <div id="next-up" class="next-up"></div>
-    <footer class="bottom nav">
-      <button class="btn nav-btn" id="btn-prev">‹ Indietro</button>
+    <footer class="bottom nav glass">
+      <button class="btn nav-btn" id="btn-prev" aria-label="Indietro">‹ Indietro</button>
       <button class="btn primary nav-btn" id="btn-next">Avanti ›</button>
     </footer>
   </section>
@@ -69,9 +74,10 @@
   <!-- FINE -->
   <section id="view-done" class="view hidden">
     <div class="done">
-      <div class="done-icon">🏁</div>
-      <h2>Allenamento completato!</h2>
+      <div class="done-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Allenamento completato</h2>
       <p id="done-summary" class="muted"></p>
+      <div id="done-stats" class="stats"></div>
       <button class="btn primary big" data-go="home">Torna alla home</button>
     </div>
   </section>
@@ -79,8 +85,8 @@
   <!-- EDITOR JSON -->
   <section id="view-editor" class="view hidden">
     <header class="topbar">
-      <button class="icon-btn" data-go="home" aria-label="Indietro">‹</button>
-      <h2>Configurazione JSON</h2>
+      <button class="icon-btn" data-go="home" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Programma</h2>
       <span class="spacer"></span>
     </header>
     <div class="scroll">

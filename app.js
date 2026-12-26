@@ -18,7 +18,7 @@ let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
 let updatePending = false;  // aggiornamento da applicare a fine allenamento
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 let lastAutoAdvance = 0;   // per non avanzare due volte se si tocca "Salta" mentre il timer scade
 
 function applyConfigText(text) {
@@ -69,10 +69,18 @@ function renderHome() {
   list.innerHTML = config.sessions.map((s) => {
     const steps = buildSteps(s);
     const nEx = allExercises(s).length;
-    return `<button class="card" data-session="${esc(s.id)}">
-      <h3>${esc(s.name)}</h3>
-      ${s.description ? `<p>${esc(s.description)}</p>` : ''}
-      <div class="meta">${nEx} esercizi · ~${fmtDuration(estimateSeconds(steps))}</div>
+    const nc = s.exercises.filter((e) => e.type === 'circuit').length;
+    return `<button class="card session-card" data-session="${esc(s.id)}">
+      <div class="card-main">
+        <h3>${esc(s.name)}</h3>
+        ${s.description ? `<p>${esc(s.description)}</p>` : ''}
+        <div class="chips">
+          <span class="chip">${nEx} esercizi</span>
+          <span class="chip">~${fmtDuration(estimateSeconds(steps))}</span>
+          ${nc ? `<span class="chip circ">${nc === 1 ? 'Circuito' : `${nc} circuiti`}</span>` : ''}
+        </div>
+      </div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>`;
   }).join('');
 
@@ -80,14 +88,18 @@ function renderHome() {
   const box = $('#resume-box');
   const sess = saved && config.sessions.find((s) => s.id === saved.sessionId);
   if (sess) {
+    const tot = buildSteps(sess).length;
     box.innerHTML = `<button class="card resume" id="btn-resume">
-      <h3>Riprendi: ${esc(sess.name)}</h3>
-      <p>Step ${saved.index + 1} · tocca per continuare</p></button>`;
+      <span class="eyebrow">Allenamento in corso</span>
+      <h3>${esc(sess.name)}</h3>
+      <div class="mini-progress"><i style="width:${Math.round((saved.index / tot) * 100)}%"></i></div>
+      <p>Passo ${saved.index + 1} di ${tot} · tocca per riprendere</p></button>`;
     $('#btn-resume').onclick = () => { unlockAudio(); startPlayer(sess, saved); };
   } else {
     box.innerHTML = '';
   }
 
+  $('#today').textContent = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#app-version').textContent = `TrainOne v${APP_VERSION}`;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('#install-hint').classList.toggle('hidden', !!standalone);
@@ -323,7 +335,11 @@ function go(delta) {
 function finishSession() {
   const elapsed = (Date.now() - player.startedAt) / 1000;
   const sets = player.steps.filter((s) => s.kind === 'exercise').length;
-  $('#done-summary').textContent = `${player.session.name} · ${sets} serie · ${fmtTime(elapsed)}`;
+  $('#done-summary').textContent = player.session.name;
+  $('#done-stats').innerHTML = `
+    <div class="stat"><b>${fmtTime(elapsed)}</b><span>tempo</span></div>
+    <div class="stat"><b>${sets}</b><span>serie</span></div>
+    <div class="stat"><b>${allExercises(player.session).length}</b><span>esercizi</span></div>`;
   stopPlayer();
   finalBeep();
   show('done');
@@ -362,6 +378,7 @@ function renderStep(delta) {
   $('#btn-prev').disabled = index === 0;
   $('#btn-next').textContent = index === steps.length - 1 ? 'Fine ✓' : (step.kind === 'rest' ? 'Salta ›' : 'Avanti ›');
 
+  $('#view-player').dataset.phase = step.kind === 'rest' ? 'rest' : (step.circuit ? 'circ' : 'work');
   if (step.kind === 'rest') {
     stage.className = 'stage rest-stage';
     stage.innerHTML = `
@@ -400,8 +417,8 @@ function renderStep(delta) {
   // anteprima del prossimo
   const nxt = nextExerciseStep(index);
   $('#next-up').innerHTML = nxt
-    ? `Prossimo: <b>${esc(nxt.ex.name)}</b>${stepShort(nxt) ? ` (${stepShort(nxt)})` : ''}`
-    : (index < steps.length - 1 ? '' : 'Ultimo step 💪');
+    ? `<span class="next-label">Dopo</span><b>${esc(nxt.ex.name)}</b>${stepShort(nxt) ? `<span>${stepShort(nxt)}</span>` : ''}`
+    : (index < steps.length - 1 ? '' : '<span class="next-label">Ultimo passo</span><b>Forza! 💪</b>');
 
   if (delta) {
     stage.style.setProperty('--dir', delta > 0 ? '24px' : '-24px');
