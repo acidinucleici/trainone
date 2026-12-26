@@ -18,7 +18,7 @@ let player = null;        // stato del player in corso
 let tickHandle = null;
 let wakeLock = null;
 let updatePending = false;  // aggiornamento da applicare a fine allenamento
-const APP_VERSION = '10';
+const APP_VERSION = '11';
 let lastAutoAdvance = 0;   // per non avanzare due volte se si tocca "Salta" mentre il timer scade
 
 function applyConfigText(text) {

@@ -167,7 +167,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .btn.danger { color: var(--danger); }
 .btn.big { width: 100%; min-height: var(--tap); font-size: 18px; border-radius: 18px; }
 .btn:disabled { opacity: .3; }
-.nav-btn { min-height: 64px; font-size: 19px; border-radius: 20px; }
+.nav-btn { min-height: 64px; font-size: clamp(16px, 4.8vw, 19px); border-radius: 20px; white-space: nowrap; padding: 12px 10px; }
 .nav .btn.primary { background: var(--phase); transition: background .4s var(--ease), transform .12s var(--ease); }
 #view-player[data-phase="rest"] .nav .btn.primary { color: #06213f; }
 #view-player[data-phase="circ"] .nav .btn.primary { color: #3a2200; }
@@ -313,6 +313,21 @@ a.btn { text-decoration: none; }
 .circuit-name { color: var(--circ); font-weight: 800; font-size: 15px; margin-bottom: 8px; letter-spacing: .01em; }
 
 /* ---------- Accessibilità ---------- */
+/* schermi bassi (telefoni piccoli, Android compatti): tutto più compatto, nulla tagliato */
+@media (max-height: 760px) {
+  .topbar { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+  .ring { width: min(64vw, 260px, 30vh); }
+  .ring .time { font-size: clamp(52px, 16vw, 80px); }
+  .timer { margin: 8px 0 2px; }
+  .timer-ctrls { margin-top: 10px; }
+  .timer-ctrls .btn { min-height: 46px; min-width: 72px; font-size: 16px; }
+  .ex-name { margin-top: 8px; }
+  .ex-target { font-size: clamp(48px, 15vw, 72px); }
+  .next-up { padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .nav-btn { min-height: 56px; }
+  .audio-warn { padding: 8px 10px; min-height: 40px; font-size: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
 }
