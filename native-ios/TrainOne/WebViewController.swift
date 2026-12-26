@@ -6,7 +6,7 @@ import UserNotifications
 /// Contiene la web app TrainOne e le offre le funzioni native tramite
 /// window.webkit.messageHandlers.trainone.postMessage({ type, … }).
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
-    static let background = UIColor(red: 0.055, green: 0.059, blue: 0.075, alpha: 1)
+    static let background = UIColor(red: 0.043, green: 0.047, blue: 0.063, alpha: 1)
     private static let timerNotificationId = "trainone.timer"
 
     private var webView: WKWebView!

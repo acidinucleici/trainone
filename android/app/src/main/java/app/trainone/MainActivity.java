@@ -99,9 +99,9 @@ public class MainActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0E0F13"));
+        root.setBackgroundColor(Color.parseColor("#0B0C10"));
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0E0F13"));
+        webView.setBackgroundColor(Color.parseColor("#0B0C10"));
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
